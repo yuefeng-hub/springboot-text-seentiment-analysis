@@ -1,0 +1,32 @@
+# ============================================================
+# 生产环境
+# 与 dev 的差异：
+#   1. 不把 SQL 打到标准输出（走 slf4j，由日志框架统一收口）
+#   2. JWT_SECRET 去掉了默认值 —— 没配环境变量直接启动失败，
+#      避免"忘了换密钥就上线"这类事故
+#   3. 日志整体降到 info
+# ============================================================
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+logging:
+  level:
+    root: info
+    com.example.sentiment: info
+
+sentiment:
+  jwt:
+    # 故意不给默认值：缺失即启动报错，强制显式配置
+    secret: ${JWT_SECRET}
+
+# 邮箱验证码：SMTP 继承 application.yml（MAIL_HOST / MAIL_USERNAME / MAIL_PASSWORD 环境变量）。
+# ⚠️ 生产环境必须配置，否则验证码走降级只打日志、用户收不到邮件
+#    （启动日志里会有 [SMTP 未配置] 的大段告警，别忽略它）。
+
+# 生产环境不暴露接口文档：完整接口清单等于把攻击面画成地图递给对方
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

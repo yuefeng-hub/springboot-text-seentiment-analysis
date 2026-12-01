@@ -1,9 +1,22 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="ink">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>在线文本情感分析系统</title>
+  <!-- 内联 SVG 图标：省掉一个 404（浏览器此前一直在请求不存在的 favicon.ico） -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c9a227'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='%230b0c0c' font-family='serif' font-weight='700'%3E%E6%9E%90%3C/text%3E%3C/svg%3E" />
+  <!-- 主模式是深色（墨夜描金）。这句必须在样式表之前跑完：
+       交给 JS 入口去挂主题，首帧会先按浅色画一遍再翻黑，白闪一下很扎眼。
+       白名单与 src/utils/theme.js 的 IDS 保持一致，改那边记得同步这里。 -->
+  <script>
+    (function () {
+      var t
+      try { t = localStorage.getItem('theme') } catch (e) { /* 无痕模式 */ }
+      if (t !== 'ink' && t !== 'gold' && t !== 'glory') t = 'ink'
+      document.documentElement.dataset.theme = t
+    })()
+  </script>
 </head>
 <body>
   <div id="app"></div>

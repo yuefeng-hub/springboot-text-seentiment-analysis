@@ -3,34 +3,111 @@
     <!-- 页面标题 -->
     <div class="cyber-page-head">
       <div>
-        <div class="cyber-page-title">情感自测终端</div>
-        <div class="cyber-page-sub">EMOTION QUIZ TERMINAL · 根据近期情况自评情绪状态</div>
+        <div class="cyber-page-title">观 心 阁</div>
+        <div class="cyber-page-sub">
+          <template v-if="!quiz">静 心 自 问 —— 选一份自测，慢慢看清自己</template>
+          <template v-else>静 心 自 问 —— {{ quiz.sub }}</template>
+        </div>
+      </div>
+      <el-button v-if="quiz" text class="back-link" @click="backToPicker">
+        <el-icon style="margin-right:4px;"><Switch /></el-icon>换一份自测
+      </el-button>
+    </div>
+
+    <!-- ============ 视图一：选卷 ============ -->
+    <div v-if="!quiz" class="cyber-panel pick-panel">
+      <div class="pick-head">
+        <div class="title-icon">
+          <el-icon><Reading /></el-icon>
+        </div>
+        <div>
+          <div class="t1">挑 一 份 自 测</div>
+          <div class="t2">凭第一感觉作答即可，不必反复斟酌</div>
+        </div>
+      </div>
+
+      <div class="pick-grid">
+        <div v-for="q in QUIZ_LIST" :key="q.id"
+             class="pick-card" :style="{ '--rc': q.accent }"
+             role="button" tabindex="0" :aria-label="'开始' + q.name"
+             @click="startQuiz(q)"
+             @keydown.enter.prevent="startQuiz(q)"
+             @keydown.space.prevent="startQuiz(q)">
+          <div class="pc-icon"><component :is="ICONS[q.icon]" /></div>
+          <div class="pc-name">{{ q.name }}</div>
+          <div class="pc-desc">{{ q.cardDesc }}</div>
+          <div class="pc-foot">
+            <span class="pc-meta">{{ q.cardMeta }}</span>
+            <span class="pc-go">开始作答<el-icon><ArrowRight /></el-icon></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三卷各有所观：三张卡说明「测什么」，这一栏说明「结果长什么样」。
+           标签从题库里取（score 取 scaleLabels、tally 取 dims），题库改了这里跟着变，不用两处对齐。 -->
+      <div class="pick-guide">
+        <div class="pg-row">
+          <div v-for="g in pickGuide" :key="g.id" class="pg-cell">
+            <div class="pg-cap">{{ g.name }}</div>
+            <div class="pg-key">{{ g.metric }}</div>
+            <div class="pg-tags">
+              <span v-for="t in g.tags" :key="t">{{ t }}</span>
+            </div>
+          </div>
+        </div>
+        <p class="pg-foot">
+          三卷没有深浅之分，凭当下想看的那个选。结果只存在本机，可随时回看，也能一键带去解语轩。
+        </p>
+      </div>
+
+      <div class="pick-note">
+        <el-icon><InfoFilled /></el-icon>
+        <span>自测结果可一键带入解语轩，作为与 AI 咨询师对话的开场；也可以只当一次自我梳理。</span>
+      </div>
+
+      <!-- 往次测评：只存本机；回看时按当时的选择重新算一遍，文案始终是当前版本 -->
+      <div v-if="history.length" class="history-block">
+        <div class="hb-head">
+          <span class="hb-title">往 次 测 评</span>
+          <el-button link type="primary" size="small" @click="clearHistory">清空</el-button>
+        </div>
+        <div class="hb-list">
+          <button v-for="h in history" :key="h.at" type="button" class="hb-item" @click="replay(h)">
+            <span class="hb-dot" :style="{ background: h.color }"></span>
+            <span class="hb-main">
+              <span class="hb-name">{{ h.quizName }}</span>
+              <span class="hb-line">{{ h.headline }}</span>
+            </span>
+            <span class="hb-time">{{ formatAt(h.at) }}</span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="cyber-panel quiz-panel">
+    <!-- ============ 视图二 / 三：答题 · 结果 ============ -->
+    <div v-else class="cyber-panel quiz-panel">
       <!-- ===== 答题视图 ===== -->
       <template v-if="!finished">
         <div class="quiz-head">
           <div class="quiz-title">
             <div class="title-icon">
-              <el-icon><Sunny /></el-icon>
+              <el-icon><component :is="ICONS[quiz.icon]" /></el-icon>
             </div>
             <div>
-              <div class="t1">近期情况情感自测</div>
-              <div class="t2">请根据最近两周的实际情况，选择最符合你的选项</div>
+              <div class="t1">{{ quiz.name }}</div>
+              <div class="t2">{{ quiz.intro }}</div>
             </div>
-            <span class="panel-tag">SELF TEST</span>
+            <span class="panel-tag" :style="{ '--rc': quiz.accent }">{{ quiz.tag }}</span>
           </div>
           <div class="disclaimer">
-            <span class="disc-dot"></span>本测评仅供一般性情绪自评参考，不构成医疗诊断
+            <span class="disc-dot"></span>{{ quiz.disclaimer }}
           </div>
         </div>
 
         <!-- 进度 -->
         <div class="progress-wrap">
           <div class="progress-meta">
-            <span class="step-text">QUESTION <b>{{ currentIndex + 1 }}</b> / {{ questions.length }}</span>
+            <span class="step-text">第 <b>{{ currentIndex + 1 }}</b> 问 / 共 {{ total }} 问</span>
             <span class="done-text">已完成 {{ answeredCount }} 题</span>
           </div>
           <div class="progress-track">
@@ -41,14 +118,17 @@
         <!-- 题目 -->
         <div class="question-card" :key="currentIndex">
           <div class="q-no">Q{{ currentIndex + 1 }}</div>
-          <div class="question-text">{{ currentQuestion }}</div>
+          <div class="question-text">{{ currentQuestion.text }}</div>
           <div class="options">
-            <div v-for="opt in options" :key="opt.value"
-                 class="option" :class="{ active: answers[currentIndex] === opt.value }"
-                 @click="select(opt.value)">
+            <div v-for="(opt, oi) in currentOptions" :key="oi"
+                 class="option" :class="{ active: answers[currentIndex] === oi }"
+                 role="radio" :aria-checked="answers[currentIndex] === oi" tabindex="0"
+                 @click="select(oi)"
+                 @keydown.enter.prevent="select(oi)"
+                 @keydown.space.prevent="select(oi)">
               <span class="option-dot"></span>
               <span class="option-label">{{ opt.label }}</span>
-              <el-icon v-if="answers[currentIndex] === opt.value" class="option-check"><CircleCheckFilled /></el-icon>
+              <el-icon v-if="answers[currentIndex] === oi" class="option-check"><CircleCheckFilled /></el-icon>
             </div>
           </div>
         </div>
@@ -69,379 +149,673 @@
 
       <!-- ===== 结果视图 ===== -->
       <template v-else>
-        <div class="result-view">
-          <div class="result-head">
-            <div class="score-circle" :style="{ borderColor: result.color, color: result.color, boxShadow: '0 0 30px ' + result.color + '55' }">
-              <div class="ring-a" :style="{ borderColor: result.color }"></div>
-              <div class="score-num">{{ score }}</div>
-              <div class="score-max">/ {{ MAX_SCORE }}</div>
+        <div class="result-view" :style="{ '--rc': result.color }">
+          <!-- 分数型（心境自测） -->
+          <div v-if="result.kind === 'score'" class="result-head">
+            <div class="score-circle">
+              <div class="ring-a"></div>
+              <div class="score-num">{{ result.score }}</div>
+              <div class="score-max">/ {{ result.maxScore }}</div>
             </div>
             <div class="result-info">
-              <div class="level" :style="{ color: result.color, textShadow: '0 0 16px ' + result.color }">{{ result.level }}</div>
+              <div class="level">{{ result.headline }}</div>
               <div class="level-desc">{{ result.desc }}</div>
               <div class="scale-bar">
-                <div class="scale-fill" :style="{ width: scorePercent + '%', background: result.color, boxShadow: '0 0 10px ' + result.color }"></div>
+                <div class="scale-fill" :style="{ width: result.percent + '%' }"></div>
               </div>
               <div class="scale-labels">
-                <span>良好</span><span>一般</span><span>需关注</span>
+                <span v-for="l in result.scaleLabels" :key="l">{{ l }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 类型型（商品喜好自测） -->
+          <div v-else class="result-head">
+            <div class="type-seal">
+              <div class="ring-a"></div>
+              <div class="seal-char">{{ result.headline.charAt(0) }}</div>
+              <div class="seal-sub">型</div>
+            </div>
+            <div class="result-info">
+              <div class="level">{{ result.headline }}</div>
+              <div class="alias">{{ result.alias }}</div>
+              <div class="level-desc">{{ result.desc }}</div>
+              <div class="dim-list">
+                <div v-for="d in result.dims" :key="d.key" class="dim-row" :class="{ active: d.active }">
+                  <span class="dim-name">{{ d.name }}</span>
+                  <div class="dim-track">
+                    <div class="dim-fill" :style="{ width: d.percent + '%', background: d.color }"></div>
+                  </div>
+                  <span class="dim-count">{{ d.count }}</span>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="advice-box">
             <div class="advice-title">
-              <span class="adv-icon"><el-icon><ChatLineRound /></el-icon></span>给你的建议 / ADVICE
+              <span class="adv-icon"><el-icon><ChatLineRound /></el-icon></span>箴 言
             </div>
             <ul class="advice-list">
               <li v-for="(a, i) in result.advice" :key="i">
-                <span class="advice-dot" :style="{ background: result.color, boxShadow: '0 0 6px ' + result.color }"></span>{{ a }}
+                <span class="advice-dot" :style="{ background: result.color }"></span>{{ a }}
               </li>
             </ul>
           </div>
 
-          <div v-if="topConcerns.length" class="concern-box">
-            <div class="concern-title">// 近期较明显的感受</div>
+          <div v-if="result.highlights.length" class="concern-box">
+            <div class="concern-title">// {{ result.highlightLabel }}</div>
             <div class="concern-tags">
-              <el-tag v-for="c in topConcerns" :key="c" size="large" effect="light" round>{{ c }}</el-tag>
+              <el-tag v-for="c in result.highlights" :key="c" size="large" effect="light" round>{{ c }}</el-tag>
             </div>
           </div>
 
           <div class="result-disclaimer">
             <el-icon><Warning /></el-icon>
-            <span>本测评结果仅基于你自选的 10 个问题计算，作为一般性参考，不代表任何医学诊断。如果你正经历持续的情绪困扰，请及时与信任的人沟通，并考虑寻求专业心理支持或就医。</span>
+            <span>{{ quiz.resultNote }}</span>
           </div>
 
           <div class="result-actions">
-            <el-button size="large" class="nav-btn" @click="restart">重新测评</el-button>
-            <el-button size="large" type="primary" class="next-btn" @click="goAnalyze">去文本情感分析</el-button>
+            <el-button size="large" class="nav-btn" @click="restart">
+              <el-icon style="margin-right:4px;"><RefreshLeft /></el-icon>重新测评
+            </el-button>
+            <el-button size="large" class="nav-btn" @click="backToPicker">
+              <el-icon style="margin-right:4px;"><Switch /></el-icon>换一份自测
+            </el-button>
+            <el-button size="large" class="nav-btn" @click="goAnalyze">去文本情感分析</el-button>
+            <el-button size="large" type="primary" class="next-btn" @click="takeToChat">
+              <el-icon style="margin-right:4px;"><Promotion /></el-icon>带着结果去问诊
+            </el-button>
+          </div>
+          <div class="result-tip">
+            点「带着结果去问诊」，这份结果会填进解语轩的输入栏 —— 你可以先补充几句，再决定是否发送。
           </div>
         </div>
       </template>
     </div>
   </div>
 </template>
+
 <script setup>
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
-const router = useRouter()
-const questions = [
-  '最近两周，你是否感到心情低落、沮丧或没有希望？',
-  '你是否对平时感兴趣的事情失去了兴趣或乐趣？',
-  '你是否感到疲惫、精力不足、做事提不起劲？',
-  '你是否入睡困难、易醒或睡眠质量差？',
-  '你是否感到紧张、焦虑或坐立不安？',
-  '你是否对未来感到悲观或迷茫？',
-  '你是否难以集中注意力、容易走神？',
-  '你是否容易烦躁、发脾气或没有耐心？',
-  '你是否觉得自己没有价值、拖累了别人？',
-  '你是否感到孤独，缺少可以倾诉的人？'
-]
-const options = [
-  { label: '完全没有', value: 0 },
-  { label: '有几天', value: 1 },
-  { label: '一半以上天数', value: 2 },
-  { label: '几乎每天', value: 3 }
-]
-const MAX_SCORE = questions.length * 3
+import { ElMessage } from 'element-plus'
+import {
+  Sunny, ShoppingCart, View, Reading, Switch, InfoFilled,
+  CircleCheckFilled, ArrowLeft, ArrowRight, MagicStick,
+  ChatLineRound, Warning, RefreshLeft, Promotion
+} from '@element-plus/icons-vue'
+import { QUIZ_LIST, computeResult, emptyAnswers, optionsOf } from '../utils/quizBank'
+import { setChatDraft } from '../utils/chatDraft'
+import { goSection } from '../utils/sectionNav'
+import { listQuizHistory, saveQuizHistory, clearQuizHistory, formatAt } from '../utils/quizHistory'
+
+// 题库里只存图标名，避免数据层依赖组件
+const ICONS = { Sunny, ShoppingCart, View }
+
+/* ---------- 状态 ---------- */
+const quiz = ref(null)          // null = 选卷视图
+const answers = ref([])         // 存选项索引
 const currentIndex = ref(0)
-const answers = ref([])
 const finished = ref(false)
-const score = ref(0)
-const currentQuestion = computed(() => questions[currentIndex.value])
-const isLast = computed(() => currentIndex.value === questions.length - 1)
+/* 往次测评（本机留存） */
+const history = ref(listQuizHistory())
+
+/* 选卷视图的「三卷各有所观」：结果长什么样，由题库自己说 */
+const pickGuide = computed(() => QUIZ_LIST.map(q => ({
+  id: q.id,
+  name: q.name.replace(/自测$/, ''),
+  metric: q.guideMetric || '',
+  tags: q.scoreMode === 'score' ? (q.scaleLabels || []) : q.dims.map(d => d.name)
+})))
+
+const total = computed(() => (quiz.value ? quiz.value.questions.length : 0))
+const currentQuestion = computed(() =>
+  quiz.value ? quiz.value.questions[currentIndex.value] : { text: '', short: '' }
+)
+const currentOptions = computed(() =>
+  quiz.value ? optionsOf(quiz.value, currentIndex.value) : []
+)
+const isLast = computed(() => (quiz.value ? currentIndex.value === total.value - 1 : false))
 const answeredCount = computed(() => answers.value.filter(a => a !== undefined).length)
-const progressPercent = computed(() => (answeredCount.value / questions.length) * 100)
-const result = computed(() => getResult(score.value))
-const scorePercent = computed(() => (score.value / MAX_SCORE) * 100)
-const topConcerns = computed(() => {
-  const max = Math.max(...answers.value)
-  if (max <= 1) return []
-  return questions.filter((_, i) => answers.value[i] === max)
-})
-function select(val) {
-  answers.value[currentIndex.value] = val
+const progressPercent = computed(() =>
+  total.value ? (answeredCount.value / total.value) * 100 : 0
+)
+const result = computed(() =>
+  quiz.value && finished.value ? computeResult(quiz.value, answers.value) : null
+)
+
+/* ---------- 选卷 / 作答 ---------- */
+function startQuiz(q) {
+  quiz.value = q
+  answers.value = emptyAnswers(q)
+  currentIndex.value = 0
+  finished.value = false
+}
+
+function backToPicker() {
+  quiz.value = null
+  finished.value = false
+}
+
+function select(oi) {
+  answers.value[currentIndex.value] = oi
   // 选中后自动跳到下一题
   if (!isLast.value) {
     setTimeout(() => next(), 260)
   }
 }
+
 function next() {
-  if (currentIndex.value < questions.length - 1) {
-    currentIndex.value++
-  }
+  if (currentIndex.value < total.value - 1) currentIndex.value++
 }
+
 function prev() {
-  if (currentIndex.value > 0) {
-    currentIndex.value--
-  }
+  if (currentIndex.value > 0) currentIndex.value--
 }
+
 function finish() {
-  score.value = answers.value.reduce((s, a) => s + (a || 0), 0)
+  // 中途跳题会让结果失真，先把人送回第一道空题，而不是按 0 分算
+  const gap = answers.value.findIndex(a => a === undefined)
+  if (gap !== -1) {
+    currentIndex.value = gap
+    ElMessage.warning('还有题目没有作答，已为你跳到第 ' + (gap + 1) + ' 题')
+    return
+  }
+  finished.value = true
+  // 出结果即留档：存选项索引，回看时现算，避免文案改版后出现两套说辞
+  const r = computeResult(quiz.value, answers.value)
+  saveQuizHistory({
+    quizId: quiz.value.id,
+    quizName: quiz.value.name,
+    answers: [...answers.value],
+    headline: r.headline,
+    kind: r.kind,
+    color: r.color
+  })
+  history.value = listQuizHistory()
+}
+
+/** 回看往次测评：还原当时的选项，结果由 computeResult 重新算出来 */
+function replay(entry) {
+  const q = QUIZ_LIST.find(x => x.id === entry.quizId)
+  if (!q) {
+    ElMessage.warning('这份自测已下线，无法回看')
+    return
+  }
+  // 题库改过题目数量时旧记录对不上号，宁可拒绝也不要算出个错结果
+  if (!Array.isArray(entry.answers) || entry.answers.length !== q.questions.length) {
+    ElMessage.warning('题库已调整，这次记录无法回看')
+    return
+  }
+  quiz.value = q
+  answers.value = [...entry.answers]
+  currentIndex.value = 0
   finished.value = true
 }
+
+function clearHistory() {
+  clearQuizHistory()
+  history.value = []
+  ElMessage.success('已清空往次记录')
+}
+
 function restart() {
-  answers.value = []
+  if (!quiz.value) return
+  answers.value = emptyAnswers(quiz.value)
   currentIndex.value = 0
-  score.value = 0
   finished.value = false
 }
+
 function goAnalyze() {
-  router.push('/analyze')
+  goSection('analyze')
 }
-function getResult(s) {
-  if (s <= 4) {
-    return {
-      level: '状态良好',
-      color: '#10b981',
-      desc: '近期你的整体情绪状态良好，请继续保持积极的生活方式。',
-      advice: [
-        '继续保持规律作息，保证每晚 7-8 小时的充足睡眠。',
-        '坚持适量运动，如散步、慢跑或球类，有助于维持好心情。',
-        '多与家人朋友交流，保持健康的社交连接，平衡好学习与休息。'
-      ]
-    }
-  }
-  if (s <= 9) {
-    return {
-      level: '状态不错，略有波动',
-      color: '#3b82f6',
-      desc: '你的整体状态不错，近期可能偶有小情绪波动，这属于正常现象。',
-      advice: [
-        '保证睡眠质量，减少熬夜，给身体足够的恢复时间。',
-        '每周安排 3 次以上中等强度运动，帮助释放压力。',
-        '感到疲惫或烦躁时，试着做几次深呼吸或短暂休息，及时自我调节。'
-      ]
-    }
-  }
-  if (s <= 14) {
-    return {
-      level: '存在轻度压力',
-      color: '#f59e0b',
-      desc: '近期你可能存在轻度的压力或情绪困扰，需要适当关注和调节。',
-      advice: [
-        '主动调整生活节奏：规律作息、减少熬夜、增加户外活动。',
-        '找信任的亲友倾诉，或通过写情绪日记的方式梳理感受。',
-        '减少无效刷手机时间，给自己设定可完成的小目标，找回掌控感。',
-        '如果这种状态持续两周以上仍未缓解，建议考虑寻求专业支持。'
-      ]
-    }
-  }
-  if (s <= 19) {
-    return {
-      level: '情绪状态需重点关注',
-      color: '#f97316',
-      desc: '你的得分提示近期情绪状态波动较明显，可能已对生活产生一定影响，请认真对待。',
-      advice: [
-        '请重视当前的感受，尽快给自己安排放松和恢复的时间。',
-        '与家人、朋友或信任的师长坦诚沟通你的真实感受，不要独自硬扛。',
-        '减少高负荷安排，适当降低对自己的要求，接纳情绪的存在。',
-        '强烈建议考虑寻求学校心理中心、专业心理咨询的帮助。'
-      ]
-    }
-  }
-  return {
-    level: '需要重点关注与支持',
-    color: '#ef4444',
-    desc: '你的得分提示近期情绪困扰较为明显，请务必重视并尽快采取行动。',
-    advice: [
-      '请不要独自承受，立即向信任的家人、朋友或师长求助。',
-      '建议尽快联系专业心理机构、心理咨询师或医院心理科进行评估和帮助。',
-      '如果出现持续情绪低落、失眠加重或任何自我伤害的想法，请务必第一时间寻求专业帮助。',
-      '可随时拨打全国心理援助热线 12356（24 小时），获取免费专业的支持。'
-    ]
-  }
+
+/** 把结果写成一段话，交给解语轩的输入栏（不自动发送，留给用户补充） */
+function takeToChat() {
+  if (!result.value) return
+  setChatDraft(result.value.draft, quiz.value.name)
+  // 这里刻意不弹提示：解语轩落地时会自己弹一条，
+  // 两边都弹会一前一后撞在一起，看着很吵。
+  goSection('chat')
 }
 </script>
+
 <style scoped>
-.quiz-page { max-width: 720px; margin: 0 auto; }
+.quiz-page { max-width: 1040px; margin: 0 auto; }
 
-.quiz-panel { padding: 24px 26px 20px; }
+.quiz-panel { padding: 26px 30px 24px; }
 
-/* 头部 */
-.quiz-head { margin-bottom: 20px; }
-.quiz-title { display: flex; align-items: center; gap: 14px; }
+/* ============ 选卷 ============ */
+.pick-panel { padding: 28px 30px 24px; }
+.pick-head { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
 .title-icon {
-  width: 46px; height: 46px; border-radius: 13px;
-  background: linear-gradient(135deg, #ffc94d, #ff2d95);
-  color: #fff; font-size: 24px;
+  width: 46px; height: 46px; border-radius: 3px;
+  background: linear-gradient(160deg, rgba(184, 134, 11, 0.26), rgba(138, 43, 30, 0.3));
+  border: 1px solid rgba(201, 153, 47, 0.5);
+  color: #d4b45c; font-size: 24px;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 18px rgba(255, 201, 77, 0.45);
+  text-shadow: 0 0 12px rgba(201, 153, 47, 0.7);
+  box-shadow: 0 0 16px rgba(184, 134, 11, 0.28), inset 0 0 16px rgba(184, 134, 11, 0.12);
+  flex: 0 0 46px;
 }
-.t1 { font-size: 19px; font-weight: 700; color: #d9f8ff; letter-spacing: 0.5px; }
+.t1 { font-size: 19px; font-weight: 700; color: var(--text-1); letter-spacing: 0.5px; }
 .t2 { font-size: 13px; color: var(--cyber-text-dim); margin-top: 3px; }
+
+/* 三套自测就是三张卡。**不要用 auto-fit**：容器一宽它会自己多排一列，
+   1040 下正好三列、900 下变两列把第三张孤零零甩到第二行 ——
+   固定列数 + 断点接管，才不会被内容数量牵着走。 */
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+/* 中等宽度改成「一行一条」的列表式，而不是落回两列：
+   两列时第三张要么孤零零占半格、要么横跨整行在右边空出一大片 —— 两种都像没排完。
+   列表式三张等高等宽、图标在左、按钮在右，窄屏上本来也该长这样。 */
+@media (max-width: 900px) {
+  .pick-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pick-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 16px; row-gap: 2px;
+    align-items: center;
+    padding: 15px 20px 15px 18px;
+  }
+  /* 图标竖跨两行（标题 + 说明），按钮竖跨两行贴在右侧 */
+  .pc-icon { grid-row: 1 / span 2; grid-column: 1; margin-bottom: 0; }
+  .pc-name { grid-row: 1; grid-column: 2; }
+  .pc-desc { grid-row: 2; grid-column: 2; margin-top: 2px; min-height: 0; }
+  .pc-foot {
+    grid-row: 1 / span 2; grid-column: 3;
+    flex-direction: column; align-items: flex-end; justify-content: center;
+    gap: 3px; margin-top: 0; padding-top: 0; border-top: none;
+  }
+  .pc-go { white-space: nowrap; }
+}
+.pick-card {
+  position: relative;
+  background: var(--panel-2);
+  border: 1.5px solid rgba(201, 153, 47, 0.28);
+  border-radius: 5px;
+  padding: 24px 22px 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+.pick-card::before {
+  content: '';
+  position: absolute; inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--rc);
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+.pick-card:hover, .pick-card:focus-visible {
+  border-color: color-mix(in srgb, var(--rc) 60%, transparent);
+  background: var(--panel);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--rc) 22%, transparent);
+  transform: translateY(-2px);
+  outline: none;
+}
+.pick-card:hover::before, .pick-card:focus-visible::before { opacity: 1; }
+.pc-icon {
+  width: 42px; height: 42px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  color: var(--rc);
+  background: color-mix(in srgb, var(--rc) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rc) 34%, transparent);
+  margin-bottom: 13px;
+}
+.pc-name {
+  font-size: 17px; font-weight: 700; color: var(--text-1); letter-spacing: 0.6px;
+}
+.pc-desc { font-size: 13.5px; color: var(--text-2); margin-top: 7px; line-height: 1.65; min-height: 40px; }
+.pc-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 14px; padding-top: 11px;
+  border-top: 1px dashed rgba(184, 134, 11, 0.24);
+}
+.pc-meta { font-size: 12px; color: var(--text-3); font-family: var(--font-num); }
+.pc-go {
+  display: flex; align-items: center; gap: 3px;
+  font-size: 13.5px; color: var(--gold-3); letter-spacing: 0.5px;
+}
+.pick-card:hover .pc-go { color: var(--gold-hi); }
+
+/* 三卷各有所观：一条细纸带，三格之间用发丝线分隔。
+   与卡片区分开 —— 卡片是「可点的入口」，这里是「读一眼就走的说明」，所以不给边框阴影、不做 hover。 */
+.pick-guide {
+  margin-top: 18px;
+  border: 1px solid rgba(184, 134, 11, 0.2);
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(255, 253, 246, 0.82), rgba(252, 246, 232, 0.66));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.pg-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pg-cell {
+  padding: 13px 18px 12px;
+  border-left: 1px solid rgba(184, 134, 11, 0.14);
+  min-width: 0;
+}
+.pg-cell:first-child { border-left: none; }
+.pg-cap {
+  font-family: var(--font-serif);
+  font-size: 13px; letter-spacing: 3px; color: var(--text-2);
+}
+.pg-key {
+  margin-top: 3px;
+  font-size: 15px; font-weight: 700; color: var(--text-1); letter-spacing: 0.5px;
+}
+.pg-tags {
+  margin-top: 4px;
+  font-size: 12.5px; color: var(--text-3); line-height: 1.6;
+}
+.pg-tags span + span::before { content: ' · '; color: rgba(184, 134, 11, 0.5); }
+.pg-foot {
+  margin: 0; padding: 9px 18px 10px;
+  border-top: 1px solid rgba(184, 134, 11, 0.14);
+  font-size: 12.5px; color: var(--text-3); line-height: 1.7;
+}
+/* 窄屏三格改竖排，分隔线从左侧换到顶部 */
+@media (max-width: 720px) {
+  .pg-row { grid-template-columns: minmax(0, 1fr); }
+  .pg-cell { border-left: none; border-top: 1px solid rgba(184, 134, 11, 0.14); padding: 10px 16px; }
+  .pg-cell:first-child { border-top: none; }
+}
+
+.pick-note {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin-top: 20px;
+  font-size: 13px; color: var(--gold-2); line-height: 1.7;
+  background: rgba(168, 112, 10, 0.08);
+  border: 1px solid rgba(168, 112, 10, 0.25);
+  border-radius: 4px; padding: 10px 14px;
+}
+.pick-note .el-icon { font-size: 15px; margin-top: 2px; flex: 0 0 15px; }
+
+/* ---- 往次测评 ---- */
+.history-block {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(184, 134, 11, 0.28);
+}
+.hb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.hb-title {
+  font-family: var(--font-serif);
+  font-size: 13px; letter-spacing: 3px;
+  color: var(--text-2);
+}
+.hb-list { display: flex; flex-direction: column; gap: 6px; }
+.hb-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  font-family: inherit;
+  text-align: left;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.hb-item:hover { border-color: var(--border-strong); box-shadow: 0 0 10px var(--glow); }
+.hb-item:focus-visible { outline: 2px solid var(--gold-1); outline-offset: 1px; }
+.hb-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; }
+.hb-main { display: flex; align-items: baseline; gap: 10px; flex: 1 1 auto; min-width: 0; }
+.hb-name { flex: 0 0 auto; font-size: 13px; color: var(--text-3); letter-spacing: 1px; }
+.hb-line {
+  font-size: 13px; color: var(--text-1);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hb-time {
+  flex: 0 0 auto;
+  font-family: var(--font-num);
+  font-size: 12.5px; color: var(--text-3);
+}
+
+/* ============ 答题 ============ */
+.quiz-head { margin-bottom: 22px; }
+.quiz-title { display: flex; align-items: center; gap: 14px; }
 .panel-tag {
   margin-left: auto;
-  font-size: 10px; letter-spacing: 3px;
-  color: #ff2d95;
-  border: 1px solid rgba(255, 45, 149, 0.4);
-  border-radius: 20px;
+  font-size: 12px; letter-spacing: 3px;
+  color: var(--rc);
+  border: 1px solid color-mix(in srgb, var(--rc) 40%, transparent);
+  border-radius: 4px;
   padding: 4px 12px;
-  box-shadow: 0 0 10px rgba(255, 45, 149, 0.25);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rc) 25%, transparent);
+  white-space: nowrap;
 }
 .disclaimer {
   margin-top: 14px;
   display: flex; align-items: center; gap: 8px;
-  font-size: 12px; color: #ffc94d;
-  background: rgba(255, 201, 77, 0.08);
-  border: 1px solid rgba(255, 201, 77, 0.25);
-  border-radius: 10px; padding: 8px 14px;
+  font-size: 13px; color: var(--gold-2);
+  background: rgba(168, 112, 10, 0.08);
+  border: 1px solid rgba(168, 112, 10, 0.25);
+  border-radius: 4px; padding: 8px 14px;
 }
 .disc-dot {
   width: 7px; height: 7px; border-radius: 50%;
-  background: #ffc94d;
-  box-shadow: 0 0 6px #ffc94d;
+  background: #a8700a;
+  box-shadow: 0 0 6px #a8700a;
   flex: 0 0 7px;
 }
 
 /* 进度 */
-.progress-wrap { margin-bottom: 18px; }
+.progress-wrap { margin-bottom: 20px; }
 .progress-meta {
   display: flex; justify-content: space-between;
-  font-size: 12px; color: var(--cyber-text-dim);
+  font-size: 13px; color: var(--cyber-text-dim);
   margin-bottom: 8px;
   letter-spacing: 1px;
 }
-.step-text b { color: #00f0ff; font-size: 14px; text-shadow: 0 0 8px rgba(0,240,255,0.6); }
+.step-text b { color: #c09a2c; font-size: 14px; text-shadow: 0 0 8px rgba(201, 153, 47, 0.6); }
 .progress-track {
-  height: 9px; background: rgba(255,255,255,0.07);
+  height: 9px; background: rgba(122, 96, 44, 0.10);
   border-radius: 5px; overflow: hidden;
-  border: 1px solid rgba(0, 240, 255, 0.18);
+  border: 1px solid rgba(201, 153, 47, 0.18);
 }
 .progress-fill {
   height: 100%; border-radius: 5px;
-  background: linear-gradient(90deg, #00f0ff, #7b2dff, #ff2d95);
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+  background: linear-gradient(90deg, #c09a2c, #8a2b1e, #b8232f);
+  box-shadow: 0 0 12px rgba(201, 153, 47, 0.6);
   transition: width 0.35s ease;
 }
 
 /* 题目 */
 .question-card {
   position: relative;
-  background: rgba(4, 7, 18, 0.6);
-  border: 1px solid rgba(0, 240, 255, 0.16);
-  border-radius: 14px; padding: 22px 20px;
+  background: var(--panel-2);
+  border: 1px solid rgba(201, 153, 47, 0.16);
+  border-radius: 4px; padding: 26px 24px 24px;
 }
 .q-no {
   position: absolute; top: 14px; right: 16px;
-  font-size: 11px; letter-spacing: 2px;
-  color: rgba(0, 240, 255, 0.6);
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  border-radius: 8px; padding: 2px 8px;
+  font-size: 12px; letter-spacing: 2px;
+  color: rgba(201, 153, 47, 0.6);
+  border: 1px solid rgba(201, 153, 47, 0.3);
+  border-radius: 3px; padding: 2px 8px;
 }
 .question-text {
-  font-size: 16px; font-weight: 600; color: #d9f8ff;
-  line-height: 1.7; margin-bottom: 16px;
+  font-size: 17px; font-weight: 600; color: var(--text-1);
+  line-height: 1.7; margin-bottom: 18px;
   padding-right: 60px;
 }
-.options { display: flex; flex-direction: column; gap: 10px; }
+/* 四个选项排 2×2：原来一列四行，在 1040 宽里每行近 950px 长、
+   读起来要横扫过去，纵向却堆得很高。两列后高度砍掉近一半，行宽也回到可读范围。
+   窄屏（容器 < 640）自动落回单列。 */
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
 .option {
   display: flex; align-items: center; gap: 12px;
-  background: rgba(8, 12, 28, 0.6);
-  border: 1.5px solid rgba(0, 240, 255, 0.18);
-  border-radius: 12px;
-  padding: 13px 16px; cursor: pointer;
+  background: var(--panel-2);
+  border: 1.5px solid rgba(201, 153, 47, 0.18);
+  border-radius: 4px;
+  padding: 15px 18px; cursor: pointer;
   transition: all 0.18s;
   position: relative;
 }
-.option:hover {
-  border-color: rgba(0, 240, 255, 0.55);
-  background: rgba(0, 240, 255, 0.07);
-  box-shadow: 0 0 14px rgba(0, 240, 255, 0.15);
+.option:hover, .option:focus-visible {
+  border-color: rgba(201, 153, 47, 0.55);
+  background: rgba(201, 153, 47, 0.07);
+  box-shadow: 0 0 14px rgba(201, 153, 47, 0.15);
+  outline: none;
 }
 .option.active {
-  border-color: #00f0ff;
-  background: linear-gradient(90deg, rgba(0, 240, 255, 0.14), rgba(123, 45, 255, 0.12));
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
+  border-color: #c09a2c;
+  background: linear-gradient(90deg, rgba(201, 153, 47, 0.14), rgba(138, 43, 30, 0.12));
+  box-shadow: 0 0 18px rgba(201, 153, 47, 0.25);
 }
 .option-dot {
   width: 14px; height: 14px; border-radius: 50%;
-  border: 2px solid rgba(160, 210, 235, 0.5);
+  border: 2px solid var(--text-3);
   flex: 0 0 14px;
   transition: all 0.18s;
-  background: rgba(0, 240, 255, 0.08);
+  background: rgba(201, 153, 47, 0.08);
 }
 .option.active .option-dot {
-  border-color: #00f0ff;
-  background: #00f0ff;
-  box-shadow: 0 0 10px #00f0ff;
+  border-color: #c09a2c;
+  background: #c09a2c;
+  box-shadow: 0 0 10px #c09a2c;
 }
-.option-label { font-size: 15px; color: #cfeffb; flex: 1; }
-.option-check { color: #00f0ff; font-size: 18px; filter: drop-shadow(0 0 6px #00f0ff); }
+.option-label { font-size: 15px; color: var(--text-1); flex: 1; line-height: 1.55; }
+.option-check { color: #c09a2c; font-size: 18px; filter: drop-shadow(0 0 6px #c09a2c); }
 
 /* 导航 */
-.nav { display: flex; justify-content: space-between; margin-top: 18px; gap: 12px; }
-.nav-btn {
-  border-radius: 10px;
-}
+.nav { display: flex; justify-content: space-between; margin-top: 20px; gap: 12px; }
+.nav-btn { border-radius: 4px; }
 .next-btn {
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 0 26px;
   letter-spacing: 1px;
   font-weight: 600;
 }
 
-/* ===== 结果视图 ===== */
+/* ============ 结果 ============ */
 .result-head { display: flex; gap: 26px; align-items: center; flex-wrap: wrap; }
+
+/* 分数型 */
 .score-circle {
   width: 118px; height: 118px; border-radius: 50%;
-  border: 5px solid;
+  border: 5px solid var(--rc);
+  color: var(--rc);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   flex: 0 0 118px;
   position: relative;
-  background: rgba(5, 8, 20, 0.8);
+  background: var(--panel-2);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--rc) 33%, transparent);
 }
 .ring-a {
   position: absolute; inset: -12px;
   border-radius: 50%;
-  border: 2px dashed;
+  border: 2px dashed var(--rc);
   opacity: 0.45;
   animation: spin 16s linear infinite;
 }
 .score-num { font-size: 34px; font-weight: 800; line-height: 1; text-shadow: 0 0 14px currentColor; }
-.score-max { font-size: 12px; color: var(--cyber-text-dim); margin-top: 4px; }
+.score-max { font-size: 13px; color: var(--cyber-text-dim); margin-top: 4px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.result-info { flex: 1; min-width: 240px; }
-.level { font-size: 24px; font-weight: 800; letter-spacing: 1px; }
-.level-desc { font-size: 14px; color: #a9c9d9; margin-top: 6px; line-height: 1.7; }
-.scale-bar {
-  height: 9px; background: rgba(255,255,255,0.08);
-  border-radius: 5px; margin-top: 14px; overflow: hidden;
-  border: 1px solid rgba(0, 240, 255, 0.15);
+/* 类型型 */
+.type-seal {
+  width: 118px; height: 118px; border-radius: 6px;
+  flex: 0 0 118px;
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--rc);
+  background:
+    linear-gradient(rgba(255, 253, 246, 0.92), rgba(255, 253, 246, 0.92)) padding-box,
+    linear-gradient(150deg, var(--rc), color-mix(in srgb, var(--rc) 30%, transparent)) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 0 30px color-mix(in srgb, var(--rc) 26%, transparent);
 }
-.scale-fill { height: 100%; border-radius: 5px; transition: width 0.6s ease; }
-.scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--cyber-text-dim); margin-top: 5px; }
+.type-seal .ring-a { inset: -10px; border-radius: 8px; border-width: 1px; }
+.seal-char {
+  font-family: var(--font-serif);
+  font-size: 46px; font-weight: 700; line-height: 1;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--rc) 55%, transparent);
+}
+.seal-sub { font-size: 12px; letter-spacing: 4px; margin-top: 4px; opacity: 0.75; }
 
+.result-info { flex: 1; min-width: 240px; }
+.level { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: var(--rc); text-shadow: 0 0 16px color-mix(in srgb, var(--rc) 45%, transparent); }
+.alias { font-size: 13px; color: var(--gold-3); letter-spacing: 1px; margin-top: 5px; }
+.level-desc { font-size: 14px; color: var(--text-2); margin-top: 7px; line-height: 1.7; }
+.scale-bar {
+  height: 9px; background: rgba(122, 96, 44, 0.10);
+  border-radius: 5px; margin-top: 14px; overflow: hidden;
+  border: 1px solid rgba(201, 153, 47, 0.15);
+}
+.scale-fill {
+  height: 100%; border-radius: 5px;
+  background: var(--rc);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rc) 60%, transparent);
+  transition: width 0.6s ease;
+}
+.scale-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--cyber-text-dim); margin-top: 5px; }
+
+/* 四维分布 */
+.dim-list { margin-top: 16px; display: flex; flex-direction: column; gap: 9px; }
+.dim-row { display: flex; align-items: center; gap: 10px; }
+.dim-name {
+  flex: 0 0 68px;
+  font-size: 13.5px; color: var(--text-2); letter-spacing: 0.5px;
+}
+.dim-row.active .dim-name { color: var(--rc); font-weight: 700; }
+.dim-track {
+  flex: 1; height: 9px; border-radius: 5px;
+  background: rgba(122, 96, 44, 0.10);
+  border: 1px solid rgba(201, 153, 47, 0.15);
+  overflow: hidden;
+}
+.dim-fill {
+  height: 100%; border-radius: 5px;
+  opacity: 0.5;
+  transition: width 0.6s ease;
+}
+.dim-row.active .dim-fill { opacity: 1; box-shadow: 0 0 10px rgba(201, 153, 47, 0.4); }
+.dim-count {
+  flex: 0 0 22px; text-align: right;
+  font-family: var(--font-num); font-size: 13.5px; color: var(--text-3);
+}
+.dim-row.active .dim-count { color: var(--rc); font-weight: 700; }
+
+/* 建议 */
 .advice-box {
   margin-top: 20px;
-  background: rgba(4, 7, 18, 0.6);
-  border: 1px solid rgba(0, 240, 255, 0.16);
-  border-radius: 14px; padding: 18px 20px;
+  background: var(--panel-2);
+  border: 1px solid rgba(201, 153, 47, 0.16);
+  border-radius: 4px; padding: 18px 20px;
 }
 .advice-title {
   display: flex; align-items: center; gap: 10px;
-  font-size: 15px; font-weight: 700; color: #00f0ff;
+  font-size: 15px; font-weight: 700; color: #c09a2c;
   letter-spacing: 1px;
   margin-bottom: 12px;
 }
 .adv-icon {
-  width: 30px; height: 30px; border-radius: 9px;
-  background: linear-gradient(135deg, #00c2d6, #7b2dff);
-  color: #fff; font-size: 16px;
+  width: 30px; height: 30px; border-radius: 3px;
+  background: linear-gradient(160deg, rgba(184, 134, 11, 0.26), rgba(138, 43, 30, 0.3));
+  border: 1px solid rgba(201, 153, 47, 0.45);
+  color: #d4b45c; font-size: 16px;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+  box-shadow: 0 0 12px rgba(184, 134, 11, 0.3);
 }
 .advice-list { list-style: none; margin: 0; padding: 0; }
 .advice-list li {
   display: flex; gap: 10px; align-items: flex-start;
-  font-size: 14px; color: #cfeffb; line-height: 1.7; margin-bottom: 9px;
+  font-size: 14px; color: var(--text-2); line-height: 1.7; margin-bottom: 9px;
 }
 .advice-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 8px; flex: 0 0 7px; }
 
 .concern-box { margin-top: 16px; }
 .concern-title {
-  font-size: 12px; color: var(--cyber-text-dim);
-  font-family: Consolas, monospace;
+  font-size: 13px; color: var(--cyber-text-dim);
+  font-family: var(--font-num);
   margin-bottom: 10px;
 }
 .concern-tags { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -449,12 +823,73 @@ function getResult(s) {
 .result-disclaimer {
   margin-top: 18px;
   display: flex; gap: 8px; align-items: flex-start;
-  font-size: 12px; color: #ffc94d; line-height: 1.7;
-  background: rgba(255, 201, 77, 0.07);
-  border: 1px solid rgba(255, 201, 77, 0.25);
-  border-radius: 10px; padding: 10px 14px;
+  font-size: 13px; color: var(--gold-2); line-height: 1.7;
+  background: rgba(168, 112, 10, 0.07);
+  border: 1px solid rgba(168, 112, 10, 0.25);
+  border-radius: 4px; padding: 10px 14px;
 }
 .result-disclaimer .el-icon { font-size: 16px; margin-top: 1px; flex: 0 0 16px; }
 
-.result-actions { display: flex; gap: 12px; margin-top: 20px; }
+.result-actions { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+.result-actions .el-button + .el-button { margin-left: 0; }
+.result-tip {
+  margin-top: 10px;
+  font-size: 13px; color: var(--text-3); line-height: 1.7;
+}
+
+/* 顶部「换一份自测」 */
+.back-link {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--gold-3) !important;
+}
+.back-link:hover { color: var(--gold-hi) !important; }
+
+/* ============ 响应式 ============ */
+@media (max-width: 700px) {
+  .options { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .pick-panel, .quiz-panel { padding: 18px 16px 16px; }
+  .pick-grid { grid-template-columns: minmax(0, 1fr); }
+  .result-head { gap: 18px; }
+  .score-circle, .type-seal { margin: 0 auto; }
+  .result-info { min-width: 100%; }
+  .result-actions .el-button { flex: 1 1 auto; }
+
+  /* 自测卡：把 900px 那套「图标 | 文字 | 按钮」三栏再拆一层。
+     390px 里扣掉图标 42 + 两侧间距 + 右栏约 90，「看看最近两周的情绪水位」
+     被压成两行半、右栏的「10 题 · 约 2 分钟」也跟着折行。
+     改成三段堆叠：图标+标题一行，说明整宽，底栏（题量 ←→ 开始作答）整宽。
+     ⚠️ 必须写在文件末尾：与上面 900px 那条同特异性，靠后者胜。 */
+  .pick-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 4px;
+    padding: 13px 15px 13px 14px;
+  }
+  .pc-icon {
+    grid-row: 1; grid-column: 1;
+    width: 34px; height: 34px; font-size: 18px;
+  }
+  .pc-name { grid-row: 1; grid-column: 2; font-size: 15px; }
+  .pc-desc {
+    grid-row: 2; grid-column: 1 / -1;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 0;
+  }
+  .pc-foot {
+    grid-row: 3; grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+  .pc-meta { font-size: 12px; }
+  .pc-go { font-size: 13.5px; }
+}
 </style>

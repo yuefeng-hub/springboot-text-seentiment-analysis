@@ -1,5 +1,6 @@
 package com.example.sentiment.service;
 
+import com.example.sentiment.dto.EmailLoginDTO;
 import com.example.sentiment.dto.LoginDTO;
 import com.example.sentiment.dto.RegisterDTO;
 
@@ -15,4 +16,7 @@ public interface UserService {
 
     /** 登录，成功返回 token + 用户信息 */
     Map<String, Object> login(LoginDTO dto);
+
+    /** 邮箱验证码登录，成功返回 token + 用户信息 */
+    Map<String, Object> emailLogin(EmailLoginDTO dto);
 }

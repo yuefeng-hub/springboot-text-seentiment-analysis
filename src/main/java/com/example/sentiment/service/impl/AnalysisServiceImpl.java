@@ -1,5 +1,7 @@
 package com.example.sentiment.service.impl;
 
+import com.example.sentiment.common.SentimentCategory;
+import com.example.sentiment.common.SentimentSource;
 import com.example.sentiment.engine.SentimentAnalyzer;
 import com.example.sentiment.entity.SentimentRecord;
 import com.example.sentiment.mapper.SentimentRecordMapper;
@@ -22,18 +24,22 @@ public class AnalysisServiceImpl implements AnalysisService {
     private SentimentRecordMapper recordMapper;
 
     @Override
-    public SentimentResult analyze(Long userId, String content) {
+    public SentimentResult analyze(Long userId, String content, String category, String source) {
         SentimentResult result = sentimentAnalyzer.analyze(content);
 
         // 落库保存历史记录
         SentimentRecord record = new SentimentRecord();
         record.setUserId(userId);
+        // 归一化后再落库：库里永远只有 personal / product 两个值
+        record.setCategory(SentimentCategory.normalize(category));
         record.setContent(content);
         record.setSentimentType(result.getSentimentType());
         record.setScore(result.getScore());
         record.setConfidence(result.getConfidence());
         record.setKeywords(result.getKeywords() == null ? null : String.join(",", result.getKeywords()));
         record.setEngineType(result.getEngineType());
+        // 归一化后落库：库里永远只有 single / batch 两个值，老前端不传就是 single
+        record.setSource(SentimentSource.normalize(source));
         record.setCreateTime(LocalDateTime.now());
         recordMapper.insert(record);
 

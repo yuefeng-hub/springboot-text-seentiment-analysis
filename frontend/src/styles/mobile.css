@@ -1,0 +1,211 @@
+/* ============================================================
+   手机端适配层（≤640px）
+   ------------------------------------------------------------
+   为什么单独一个文件、并且在 main.js 里最后引入：
+   页面样式分散在 index.css / shell.css / 各组件 scoped 里，
+   要在手机上统一收紧间距、放大触控目标、抬高最小字号，
+   逐处改会漏（11 个页面 × 各自的断点）。集中一层，改一处见效。
+
+   ⚠️ 特异性：本层要压过 index.css 的 `.shell .sh-main .cyber-page-head`(0,3,0)
+   和组件 scoped 的 `.xxx[data-v-*]`(0,2,0)，所以统一带 `.shell` 前缀，
+   页面类一律写成 `.shell .sh-main .xxx`。
+
+   ⚠️ 只做「手机上才该变」的事：间距、字号、触控、堆叠顺序。
+   颜色与材质继承令牌，不在这里另起一套。
+   ============================================================ */
+
+/* ---------------- 基础 ---------------- */
+@media (max-width: 640px) {
+  /* iOS 横竖屏切换会做字体自动放大，把排版打乱；显式关掉 */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* 兜底：任何漏网的 1px 溢出都不许把整页顶宽。
+     注意用 clip 而不是 hidden —— hidden 会创造滚动容器，
+     影响 position: sticky 与 fixed 后代；clip 只裁不建容器。
+     根因（栅格的 min-content）已在各页面用 minmax(0,1fr) 修掉，这里只是护栏。 */
+  body {
+    overflow-x: clip;
+  }
+
+  /* 滚动条在触屏上不该出现，它挤占 9px 宽度还挡内容 */
+  ::-webkit-scrollbar { width: 0; height: 0; }
+
+  /* ---------------- 外壳：顶栏 ---------------- */
+  /* 390 宽下原布局要放：金印32 + 析言+英文 ~56 + 卷目30 + 布景30 + 主题30 + 头像32+箭头
+     再加 5 个 gap 与左右 32 内边距 ≈ 296 —— 数字上放得下，但每项都贴着边，
+     手指按上去左右都是别的按钮。手机上做三件事：去掉英文小标、缩金印、收紧间距。 */
+  .shell .sh-nav {
+    height: 56px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .shell .sh-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 17px;
+  }
+  .shell .sh-txt {
+    font-size: 15px;
+    letter-spacing: 0.1em;
+  }
+  .shell .sh-txt em { display: none; }
+  .shell .sh-tools { gap: 8px; }
+
+  /* 触控目标：30px 的方钮在手机上按不准（拇指接触面约 9mm≈34px），统一抬到 38 */
+  .shell .sh-menu-btn,
+  .shell .sh-bg-btn,
+  .shell .sh-theme-btn {
+    height: 38px;
+    min-width: 38px;
+    padding: 0 9px;
+    justify-content: center;
+  }
+  .shell .sh-menu-btn .el-icon,
+  .shell .sh-bg-btn .el-icon,
+  .shell .sh-theme-btn .el-icon { font-size: 16px; }
+  /* 卷目按钮只留图标：机型名（析言台/观心阁）是四个字，在 390 宽度里
+     和「布景 + 主题 + 头像」抢位置，反而让顶栏看着满 */
+  .shell .sh-menu-btn span { display: none; }
+  .shell .sh-user { gap: 4px; }
+  .shell .sh-user .el-avatar { width: 30px !important; height: 30px !important; }
+
+  /* 卷目浮层：贴着上边缘展开，别把整屏盖住 */
+  .menu-pop.el-popover.el-popper { max-height: 70vh; overflow-y: auto; }
+
+  /* ---------------- 外壳：章节骨架 ---------------- */
+  .shell .sh-wrap { padding: 0 12px; }
+  .shell .sh-sec {
+    padding: 26px 0 30px;
+    /* 固定导航 56px + 一点呼吸，深链接跳过来标题不会被顶栏盖住 */
+    scroll-margin-top: 60px;
+  }
+  .shell .sh-sec:first-child { padding-top: 72px; }
+
+  .shell .sh-sec-bar {
+    gap: 9px;
+    padding: 7px 12px 6px 9px;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+  .shell .sh-sec-bar .no {
+    min-width: 24px;
+    height: 19px;
+    font-size: 10px;
+  }
+
+  /* ---------------- 外壳：页头 ---------------- */
+  /* 手机上页头是「一屏里最贵的地皮」：标题 23px + 副标题 + 状态徽章竖排下来
+     能占掉 130px。压字号、把徽章折到第二行，给正文让位。 */
+  .shell .sh-main .cyber-page-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 10px 14px 11px 11px;
+    border-left-width: 2px;
+  }
+  /* ⚠️ 2026-11-17：这里原来是 20px/18px —— 那是内页标题上限还是 42px 的时代。
+     现在桌面端是 clamp(40,4.1vw,62)、860 以下 clamp(32,8.4vw,46)，
+     接着往下掉到 20px 会把「页标题」缩成「章节小标」，641→640 之间字号断崖。
+     手机端按同一套比例继续收：640 用 38、380 用 28。 */
+  .shell .sh-main .cyber-page-title {
+    font-size: clamp(28px, 8.6vw, 38px);
+    letter-spacing: 1.2px;
+  }
+  .shell .sh-main .cyber-page-title::after { bottom: -5px; }
+  .shell .sh-main .cyber-page-sub {
+    font-size: 11.5px;
+    letter-spacing: 0.6px;
+    margin-top: 5px;
+    line-height: 1.6;
+  }
+  .shell .sh-main .page-status { font-size: 10.5px; padding: 4px 10px; }
+
+  /* ---------------- 外壳：页脚 ---------------- */
+  .shell .sh-foot {
+    margin-top: 18px;
+    padding-top: 18px;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    font-size: 10px;
+    gap: 8px;
+  }
+  .shell .sh-foot-r { gap: 12px; }
+
+  /* ---------------- 通用面板 ---------------- */
+  /* 四角回纹 28px 在窄面板上会压到正文，缩到 20px 并贴边 4px */
+  .shell .sh-main .cyber-panel::before,
+  .shell .sh-main .cyber-panel::after {
+    width: 20px;
+    height: 20px;
+  }
+  .shell .sh-main .cyber-panel::before { top: 4px; left: 4px; }
+  .shell .sh-main .cyber-panel::after { bottom: 4px; right: 4px; }
+
+  /* ---------------- 字号下限 ----------------
+     桌面 10~11px 的辅助标签（状态徽章、单位、卷序、注释）在手机上
+     贴着 390 宽度看是「糊的」。抬到 11.5 起步，只动装饰性小字，
+     正文与标题不动，避免整页发胖。 */
+  .shell .sh-main .panel-tag,
+  .shell .sh-main .page-status,
+  .shell .sh-main .cc-sub,
+  .shell .sh-main .rack-hint,
+  .shell .sh-main .rack-label,
+  .shell .sh-main .mi-mood,
+  .shell .sh-main .rf-goods,
+  .shell .sh-main .rf-done,
+  .shell .sh-main .pc-meta,
+  .shell .sh-main .doc-cred,
+  .shell .sh-main .limit-hint,
+  .shell .sh-main .parse-readout,
+  .shell .sh-main .ct-num {
+    font-size: 11.5px;
+  }
+
+  /* ---------------- 触控目标 ----------------
+     「详情 / 删除 / 编辑」这类 link 按钮在桌面上只有 32×18 —— 鼠标点得中，
+     手指点不准，还容易误点到旁边的删除。给链接按钮补一块隐形点击区。 */
+  .shell .sh-main .el-button.is-link {
+    min-height: 34px;
+    padding: 6px 8px;
+  }
+  .shell .sh-main .el-button--small.is-round { min-height: 32px; }
+
+  /* 输入框 / 下拉：EP 默认 32px 高，手机上偏矮且点击命中率低 */
+  .shell .sh-main .el-input__wrapper,
+  .shell .sh-main .el-select__wrapper { min-height: 40px; }
+  .shell .sh-main .el-input__inner { font-size: 14px; }
+  /* 原生 date/select 类控件在 iOS 上会自带圆角与内阴影，抹平 */
+  .shell .sh-main input,
+  .shell .sh-main textarea { -webkit-appearance: none; appearance: none; }
+
+  /* 分页：手机上「共 22 条 + 上一页 1 2 3 下一页」能撑满一行还换行，
+     只保留页码与前后翻页 */
+  .shell .sh-main .el-pagination { justify-content: center; gap: 2px; }
+  .shell .sh-main .el-pagination .el-pagination__total { display: none; }
+
+  /* 弹窗 / 抽屉：默认居中 50% 宽，手机上要近乎满屏 */
+  .el-dialog { width: calc(100vw - 24px) !important; margin: 8vh auto !important; }
+  .el-message-box { width: calc(100vw - 40px) !important; }
+  .el-drawer { width: 100vw !important; }
+  .el-drawer__header { padding: 16px 16px 0; margin-bottom: 12px; }
+  .el-drawer__body { padding: 12px 16px 20px; }
+
+  /* 消息提示：贴顶、留出安全区，别压住顶栏 */
+  .el-message { min-width: auto; max-width: calc(100vw - 32px); }
+}
+
+/* ---------------- 小屏（≤380px，iPhone SE / 老安卓）---------------- */
+@media (max-width: 380px) {
+  .shell .sh-wrap { padding: 0 10px; }
+  .shell .sh-nav { padding: 0 10px; gap: 6px; }
+  .shell .sh-mark { width: 26px; height: 26px; font-size: 16px; }
+  .shell .sh-txt { font-size: 14px; letter-spacing: 0.06em; }
+  .shell .sh-tools { gap: 6px; }
+  .shell .sh-menu-btn,
+  .shell .sh-bg-btn,
+  .shell .sh-theme-btn { min-width: 34px; height: 34px; padding: 0 6px; }
+  .shell .sh-main .cyber-page-title { font-size: 28px; letter-spacing: 1px; }
+}

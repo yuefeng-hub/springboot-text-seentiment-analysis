@@ -23,8 +23,15 @@ import java.util.HashSet;
 @Component
 public class EmotionDictManager {
 
-    /** 情感词 -> [极性(1/-1), 权重] */
+    /** 情感词 -> [极性(1/-1), 权重] （运行时生效的全量：内置 + 自定义） */
     private final Map<String, double[]> sentimentWords = new HashMap<>();
+
+    /**
+     * 只含 CSV 内置词的快照（不含数据库自定义词）。
+     * 用途：修典司要能把「程序自带的 186 个词」展示出来 —— 之前界面上只看得到自定义的 3 个，
+     * 用户根本不知道引擎手里到底有多少词。
+     */
+    private final Map<String, double[]> builtinWords = new HashMap<>();
 
     /** 程度副词 -> 倍率 */
     private final Map<String, Double> degreeWords = new HashMap<>();
@@ -75,6 +82,7 @@ public class EmotionDictManager {
 
     private void loadSentimentDict() {
         sentimentWords.clear();
+        builtinWords.clear();
         for (String line : readLines(sentimentDictPath)) {
             if (line.isEmpty() || line.startsWith("#")) {
                 continue;
@@ -95,6 +103,7 @@ public class EmotionDictManager {
                 continue;
             }
             sentimentWords.put(word, new double[]{polarity, weight});
+            builtinWords.put(word, new double[]{polarity, weight});
         }
     }
 
@@ -153,6 +162,101 @@ public class EmotionDictManager {
     /** 返回情感词 [极性, 权重]，不是情感词返回 null */
     public double[] getSentiment(String word) {
         return sentimentWords.get(word);
+    }
+
+    /**
+     * 全部情感词快照（词 -> [极性, 权重]）。
+     * 供分析器做「子串兜底扫描」用 —— 见 DictionarySentimentAnalyzer 里的说明。
+     * 返回副本，调用方遍历时不会与 reload 抢同一个 HashMap。
+     */
+    public Map<String, double[]> entries() {
+        return new HashMap<>(sentimentWords);
+    }
+
+    /**
+     * 内置词快照（只含 CSV，不含数据库自定义词）。
+     * 返回副本，调用方遍历时不会与 reload 抢同一个 HashMap。
+     */
+    public Map<String, double[]> builtinEntries() {
+        return new HashMap<>(builtinWords);
+    }
+
+    /**
+     * 含否定字但并不表示否定的词。
+     * 中文里这类词极多，只按「出现否定字」判断会把语义整个翻反 ——
+     * 实测「不过质量很好」会被判成负向，「不得不承认」会被判成否定。
+     *
+     * 2026-10-29 补记：**单字否定词「非」「别」已从 negation.txt 移除**。
+     * 原因是它们构成的常用词远多于其否定用法：
+     *   「非常 / 特别」→ 程度副词，原会被反转成负向（「非常满意」实测 -3.0）；
+     *   「区别 / 性别 / 个别 / 别致」→ 与否定毫无关系。
+     * 下面这几条是**保底**：即使以后有人把单字加回词表，也不会立刻误伤。
+     */
+    private static final String[] NEGATION_EXEMPT = {
+            "不过", "不仅", "不但", "不光", "不只", "不料", "不管", "不论", "无论",
+            "不同", "不少", "不断", "不久", "不然", "不得不", "不得已", "不由得",
+            "非常", "特别", "非但", "非要", "非得", "除非", "并非",
+            "区别", "个别", "性别", "别致", "别具", "别的", "别人"
+    };
+
+    /** 含「最 / 更」但只是时间方位的词，不该当作程度副词放大情感强度 */
+    private static final String[] DEGREE_EXEMPT = {
+            "最后", "最近", "最终", "最初", "最新", "最先"
+    };
+
+    /**
+     * 片段里是否含否定词。
+     * 先把「假否定词」整段抹掉再判断，避免「不过」的「不」被当成否定。
+     * 只给一小段前缀用（引擎按字符窗口回看），别传整篇。
+     */
+    public boolean containsNegation(String snippet) {
+        if (snippet == null || snippet.isEmpty()) {
+            return false;
+        }
+        String masked = mask(snippet, NEGATION_EXEMPT);
+        for (String w : negationWords) {
+            if (masked.contains(w)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 片段里程度副词的最大倍率，没有则返回 1.0 */
+    public double degreeFactor(String snippet) {
+        if (snippet == null || snippet.isEmpty()) {
+            return 1.0;
+        }
+        String masked = mask(snippet, DEGREE_EXEMPT);
+        double factor = 1.0;
+        for (Map.Entry<String, Double> e : degreeWords.entrySet()) {
+            if (masked.contains(e.getKey()) && e.getValue() > factor) {
+                factor = e.getValue();
+            }
+        }
+        return factor;
+    }
+
+    /** 把 excludes 里出现的片段替换成同长度的占位符，保持下标不变 */
+    private String mask(String snippet, String[] excludes) {
+        if (snippet.length() < 2) {
+            return snippet;
+        }
+        char[] chars = snippet.toCharArray();
+        for (String ex : excludes) {
+            int from = 0;
+            while (true) {
+                int idx = snippet.indexOf(ex, from);
+                if (idx < 0) {
+                    break;
+                }
+                for (int i = idx; i < idx + ex.length(); i++) {
+                    chars[i] = '\u0000';
+                }
+                from = idx + 1;
+            }
+        }
+        return new String(chars);
     }
 
     public boolean isSentimentWord(String word) {

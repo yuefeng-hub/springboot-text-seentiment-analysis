@@ -23,6 +23,8 @@
         <maven.compiler.target>1.8</maven.compiler.target>
         <!-- 覆盖 Spring Boot 默认托管的 Lombok 版本，兼容新版 JDK（JDK 21/23/24/25） -->
         <lombok.version>1.18.46</lombok.version>
+        <!-- Flyway 版本：Boot 2.7 托管的 8.5.13 不认 MySQL 8.4，这里抬到 9.22.3 -->
+        <flyway.version>9.22.3</flyway.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -72,10 +74,39 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- 接口文档：启动后 /swagger-ui.html 可在线试调所有接口
+             dev 开、prod 关（生产暴露全部接口清单没必要，且是攻击面） -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-ui</artifactId>
+            <version>1.6.15</version>
+        </dependency>
+
+        <!-- 数据库版本管理：启动时按顺序执行 classpath:db/migration 下的 V*.sql，只跑未执行的版本
+             ⚠️ 版本要显式指定：Spring Boot 2.7 托管的是 Flyway 8.5.13，它不认 MySQL 8.4
+                （启动直接抛 FlywayException: Unsupported Database: MySQL 8.4）。
+                9.x 起 MySQL 支持拆到独立模块 flyway-mysql，两个必须同版本。 -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+            <version>${flyway.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+            <version>${flyway.version}</version>
+        </dependency>
+
         <!-- 密码加密（BCrypt），仅引入 crypto，不引入完整 Spring Security -->
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
+        <!-- 邮箱验证码：Spring Mail 发信（QQ / 163 SMTP） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
 
         <!-- 中文分词：jieba 的 Java 移植版（纯 Java） -->

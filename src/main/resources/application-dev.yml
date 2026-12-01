@@ -1,0 +1,12 @@
+# ============================================================
+# 开发环境（默认 profile）
+# 只覆盖"看得见更多日志"这一类差异，不涉及任何密钥。
+# ============================================================
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+logging:
+  level:
+    root: info
+    com.example.sentiment: debug

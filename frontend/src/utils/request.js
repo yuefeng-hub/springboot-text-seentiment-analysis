@@ -18,16 +18,18 @@ request.interceptors.request.use(config => {
 })
 
 // 响应拦截：统一错误提示；401 清登录态并跳转登录页
+// config.silent = true 时不弹错误提示（批量请求逐条弹会刷屏，交由调用方自己汇总）
 request.interceptors.response.use(
   response => response.data,
   error => {
     const res = error.response
+    const silent = !!(error.config && error.config.silent)
     if (res && res.status === 401) {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       ElMessage.error('登录已过期，请重新登录')
       router.push('/login')
-    } else {
+    } else if (!silent) {
       const msg = (res && res.data && res.data.message) || error.message || '请求失败'
       ElMessage.error(msg)
     }

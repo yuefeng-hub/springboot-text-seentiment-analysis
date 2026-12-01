@@ -1,0 +1,44 @@
+name: frontend-ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    name: 构建 + 包体门禁
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # 包体纪律固化成门禁。
+      # 背景：echarts 只有察势堂 / 聚议堂用，一旦被卷进入口 chunk，
+      # 首屏就要白下 1MB —— 这类回归靠人眼看构建输出是发现不了的。
+      - name: 检查入口 chunk
+        run: |
+          set -e
+          ENTRY=$(grep -o 'assets/index-[^"]*\.js' dist/index.html | head -1)
+          SIZE=$(stat -c %s "dist/$ENTRY")
+          echo "入口 chunk: $ENTRY = $SIZE 字节"
+          if grep -q 'echarts' "dist/$ENTRY"; then
+            echo "::error::入口 chunk 里出现了 echarts，说明图表库被打进入口了"
+            exit 1
+          fi
+          if [ "$SIZE" -gt 200000 ]; then
+            echo "::error::入口 chunk 超过 200KB 上限（当前 $SIZE），检查是不是引入了新的重量级依赖"
+            exit 1
+          fi
+          echo "包体门禁通过"

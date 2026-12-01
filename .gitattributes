@@ -1,0 +1,5 @@
+# 统一换行符：源码一律 LF，Windows 脚本保留 CRLF
+# 不加这个文件的话，Windows 上提交会带 CRLF，在 Linux CI 里跑出来一堆 diff
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

@@ -11,7 +11,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class DictServiceImpl implements DictService {
@@ -25,6 +29,24 @@ public class DictServiceImpl implements DictService {
     @Override
     public List<SentimentDict> listAll() {
         return dictMapper.selectList(new QueryWrapper<SentimentDict>().orderByAsc("id"));
+    }
+
+    @Override
+    public List<Map<String, Object>> listBuiltin() {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        emotionDictManager.builtinEntries().forEach((word, sw) -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("word", word);
+            row.put("polarity", (int) sw[0]);
+            row.put("weight", sw[1]);
+            rows.add(row);
+        });
+        // 正向在前、权重高的在前，同权重按词面排 —— 顺序稳定，刷新不会跳
+        rows.sort(Comparator
+                .<Map<String, Object>>comparingInt(r -> -(Integer) r.get("polarity"))
+                .thenComparing(r -> -((Double) r.get("weight")))
+                .thenComparing(r -> (String) r.get("word")));
+        return rows;
     }
 
     @Override

@@ -1,50 +1,107 @@
+# ============================================================
+# 公共配置（进版本库）
+#
+# 约定：**任何密钥都不写死在这里**，一律 ${环境变量:默认值}。
+#   DB_PASSWORD / JWT_SECRET / DEEPSEEK_API_KEY 在生产环境必须由环境变量提供，
+#   本机开发放到不入库的 application-local.yml（见 application-local.yml.example）。
+#
+# 启动：java -jar app.jar                        # 默认 dev profile
+#       SPRING_PROFILES_ACTIVE=prod java -jar app.jar
+# ============================================================
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 spring:
   application:
     name: sentiment-system
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  # 本机私有配置：缺失时静默跳过，不影响启动
+  config:
+    import: optional:file:./application-local.yml
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    # 请按本机 MySQL 修改密码
-    url: jdbc:mysql://localhost:3306/sentiment_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: 123456
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:sentiment_db}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+
+  # 数据库版本管理：脚本在 classpath:db/migration，按版本号顺序执行，只跑一次
+  # baseline-on-migrate：库里已有表但没有版本记录时，先打一个 version=0 的基线再往下跑，
+  # 这样老库不用手工建 flyway_schema_history，新库也能从 V1 全量建起来。
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
+    baseline-description: "existing schema created by hand before Flyway"
+    encoding: UTF-8
+
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: GMT+8
 
+  # 邮箱验证码（Spring Mail）
+  # ⚠️ 凭据一律走环境变量（MAIL_USERNAME / MAIL_PASSWORD），不写死、不落库。
+  # 未配置时 MailService 走降级：验证码只打到日志不真正发信，登录链路仍可测通。
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    protocol: smtp
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: ${MAIL_SSL:true}
+          socketFactory:
+            class: javax.net.ssl.SSLSocketFactory
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # SQL 日志的实现在 profile 里指定：dev 打到 stdout，prod 走 slf4j
   global-config:
     db-config:
       logic-delete-field: deleted
       logic-delete-value: 1
       logic-not-delete-value: 0
 
+# ============ 接口文档 ============
+# 访问 /swagger-ui.html；生产环境在 application-prod.yml 里整体关闭
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+
 # ============ 系统自定义配置 ============
 sentiment:
   jwt:
-    # JWT 密钥（生产环境务必更换为足够长的随机串）
-    secret: sentiment-system-jwt-secret-key-please-change-me-2026
-    # token 有效期（小时）
-    expire-hours: 24
+    # 这是**开发默认值**，只为让 clone 下来能直接跑。
+    # 生产环境由 application-prod.yml 强制要求 JWT_SECRET（那边没给默认值，缺了直接启动失败），
+    # 所以不存在"忘了换密钥就上线"的情况。
+    secret: ${JWT_SECRET:dev-only-jwt-secret-0123456789abcdef-not-for-production}
+    expire-hours: ${JWT_EXPIRE_HOURS:24}
   dict:
-    # 情感词典数据文件（classpath 下路径）
     sentiment-dict-path: data/sentiment_dict.csv
     negation-path: data/negation.txt
     degree-path: data/degree.txt
     stopword-path: data/stopwords.txt
     # 情感判定阈值：score > positive => 正向；score < negative => 负向；其余中性
-    positive-threshold: 0.5
-    negative-threshold: -0.5
+    positive-threshold: ${SENTIMENT_POSITIVE_THRESHOLD:0.5}
+    negative-threshold: ${SENTIMENT_NEGATIVE_THRESHOLD:-0.5}
+
 # ============ AI 问答配置（大模型接口） ============
 ai:
-  # DeepSeek API Key：前往 https://platform.deepseek.com 注册申请（新用户有免费额度）
-  api-key: sk-7a2e2af71cf448b8a288905f83aaac04
-  # 接口地址（OpenAI 兼容协议）；若换用其他服务可整体替换
-  base-url: https://api.deepseek.com
-  # 模型名：deepseek-chat（通用对话）/ deepseek-reasoner（深度推理，费用更高）
-  model: deepseek-chat
+  # 空值时代码走降级分支：不调外部接口，只返回词典分析结果
+  api-key: ${DEEPSEEK_API_KEY:}
+  base-url: ${AI_BASE_URL:https://api.deepseek.com}
+  model: ${AI_MODEL:deepseek-chat}

@@ -1,37 +1,122 @@
 /* ============================================================
-   全局样式 · 赛博朋克设计系统
+   全局样式 · 金碧辉煌 · 东方古典设计系统
+   基调：朱漆描金 / 宣纸米黄 / 青玉点缀
    ============================================================ */
 :root {
-  /* Element Plus 主题（蓝色兜底，主要由下方赛博覆盖接管） */
-  --el-color-primary: #00d8e8;
-  --el-color-primary-light-3: #37e2ee;
-  --el-color-primary-light-5: #6ee9f1;
-  --el-color-primary-light-7: #a5f0f4;
-  --el-color-primary-light-8: #c8f6f8;
-  --el-color-primary-light-9: #ecfbfd;
-  --el-color-primary-dark-2: #00b8c8;
+  /* ---- 金（主色阶）：浅纸底上压暗一档，保证可读 ---- */
+  --gold-hi: #e6c860;   /* 高光 */
+  --gold-1: #c09a2c;    /* 亮金 · 正文金 */
+  --gold-2: #a8791a;    /* 主金 */
+  --gold-3: #96690a;    /* 标准金 */
+  --gold-4: #7d5a0c;    /* 暗金 */
+  --gold-5: #5c440f;    /* 沉金 */
 
-  /* 情感语义色 */
-  --pos: #00e6a6;
-  --neu: #ffc94d;
-  --neg: #ff3d6e;
+  /* ---- 朱 / 檀 ---- */
+  --vermilion: #b8232f;   /* 朱红 */
+  --vermilion-dp: #8a1a22;/* 绛红 */
+  --cinnabar: #c9302b;    /* 朱砂 */
+  --zitan: #8a2b1e;       /* 紫檀 */
 
-  /* 赛博配色变量 */
-  --cyber-bg: #06081a;
-  --cyber-bg-2: #0a0f2a;
-  --cyber-cyan: #00f0ff;
-  --cyber-pink: #ff2d95;
-  --cyber-purple: #7b2dff;
-  --cyber-yellow: #ffe600;
-  --cyber-text: #d9f8ff;
-  --cyber-text-dim: #7fb4c9;
-  --cyber-panel: rgba(8, 12, 28, 0.78);
-  --cyber-panel-2: rgba(10, 16, 38, 0.7);
-  --cyber-border: rgba(0, 240, 255, 0.28);
+  /* ---- 玉 ---- */
+  --jade: #3f9e78;
+  --jade-dp: #2f6f63;
 
-  --app-bg: #06081a;
-  --text-1: #d9f8ff;
-  --text-2: #7fb4c9;
+  /* ---- 纸底（宣纸米黄，浅 → 深） ---- */
+  --ink-0: #fffdf6;
+  --ink-1: #f9f2e2;
+  --ink-2: #f2e7cd;
+  --ink-3: #e9d9b8;
+
+  /* ---- 情感语义色 ---- */
+  --pos: #3f9e78;   /* 正向 · 青玉 */
+  --neu: #96690a;   /* 中性 · 金 */
+  --neg: #c9302b;   /* 负向 · 朱砂 */
+
+  /* ---- 文字 ---- */
+  --text-1: #43301a;   /* 深墨褐 */
+  --text-2: #7d6540;   /* 褐 */
+  --text-3: #a08a63;
+
+  /* ---- 面板 / 描边 ----
+     不透明度是有意调高的：这些面板底下的布景图可能是高对比的实拍照片
+     （樱花枝干那种深色块），0.8 以下会透上来，表格与图表直接被污染。
+     氛围交给页面四周留白，内容区必须读得清。 */
+  --panel: rgba(255, 253, 246, 0.95);
+  --panel-2: rgba(255, 251, 240, 0.9);
+  --border: rgba(184, 134, 11, 0.3);
+  --border-strong: rgba(184, 134, 11, 0.6);
+  --glow: rgba(201, 153, 47, 0.26);
+  --app-bg: #f9f2e2;
+
+  /* ---- UI 材质层（表单 / 表格 / 浮层专用） ----
+     这些值原先直接写死在下面 Element Plus 的覆盖规则里（#fffdf6、#5c4224…），
+     换肤时不会跟随，深色主题只能一条条点名覆盖，漏一条就是白底白字。
+     抽成令牌后：默认主题仍取原值（浅色零变化），深色主题改这一处即可。 */
+  --ui-field: #fffdf6;                        /* 输入框面 */
+  --ui-field-focus: #fffdf5;
+  --ui-field-text: #2b1a10;
+  --ui-field-icon: #8a6208;
+  --ui-ph: rgba(120, 96, 60, 0.55);
+  --ui-ph-2: rgba(120, 96, 60, 0.6);
+  --ui-ghost: rgba(255, 253, 246, 0.72);      /* 次级按钮 / 分页 */
+  --ui-cell: rgba(255, 253, 246, 0.55);       /* 表格行 */
+  --ui-cell-alt: rgba(245, 236, 216, 0.5);    /* 斑马纹 */
+  --ui-layer: linear-gradient(180deg, #fffdf6, #f7ecd2);   /* 弹窗 / 下拉 */
+  --ui-layer-title: #4a2f14;
+  --ui-layer-dim: #7a5a2e;
+  --ui-body-text: #5c4224;
+  --ui-strong-text: #2b1a10;
+  --ui-popover: rgba(253, 246, 227, 0.98);
+  --ui-mask: rgba(249, 242, 226, 0.66);
+  --ui-dim: rgba(125, 101, 64, 0.72);
+  --ui-dim-2: rgba(125, 101, 64, 0.6);
+  --ui-tag-info: #7d6540;
+  --ui-panel-grad: linear-gradient(180deg, rgba(255, 253, 246, 0.96), rgba(255, 252, 243, 0.94));
+  --ui-head-grad: linear-gradient(100deg,
+    rgba(255, 253, 246, 0.95) 0%,
+    rgba(255, 251, 240, 0.86) 58%,
+    rgba(255, 251, 240, 0.42) 100%);
+
+  /* ---- 字体 ---- */
+  --font-serif: 'Songti SC', 'STSong', 'STZhongsong', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif;
+  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  --font-num: 'Times New Roman', Georgia, 'Songti SC', serif;
+
+  /* ---- Element Plus 主题（金） ---- */
+  --el-color-primary: #96690a;
+  --el-color-primary-light-3: #a8791a;
+  --el-color-primary-light-5: #c09a2c;
+  --el-color-primary-light-7: #d9bd6e;
+  --el-color-primary-light-8: #e9d9a8;
+  --el-color-primary-light-9: #f7f0da;
+  --el-color-primary-dark-2: #7d5a0c;
+  --el-color-success: #3f9e78;
+  --el-color-warning: #96690a;
+  --el-color-danger: #c9302b;
+  --el-color-error: #c9302b;
+  --el-color-info: #7d6540;
+  --el-text-color-primary: #43301a;
+  --el-text-color-regular: #5c4224;
+  --el-text-color-secondary: #7d6540;
+  --el-border-color: rgba(184, 134, 11, 0.3);
+  --el-bg-color: #fffdf6;
+  --el-bg-color-overlay: #fffdf6;
+  --el-fill-color-blank: #fffdf6;
+
+  /* ---- 旧变量别名（保持既有组件兼容，语义已改为古风色） ---- */
+  --cyber-bg: #f9f2e2;
+  --cyber-bg-2: #f2e7cd;
+  --cyber-cyan: #a8791a;
+  --cyber-pink: #b8232f;
+  --cyber-purple: #8a2b1e;
+  --cyber-yellow: #c09a2c;
+  --cyber-text: #43301a;
+  --cyber-text-dim: #7d6540;
+  --cyber-panel: rgba(255, 253, 246, 0.8);
+  --cyber-panel-2: rgba(255, 251, 240, 0.66);
+  --cyber-border: rgba(184, 134, 11, 0.3);
+
+  --text-1-old: #43301a;
 }
 
 * { box-sizing: border-box; }
@@ -42,301 +127,443 @@ html, body {
 }
 
 body {
-  font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
-  background: var(--cyber-bg);
+  font-family: var(--font-sans);
+  background: var(--ink-1);
   color: var(--text-1);
   -webkit-font-smoothing: antialiased;
 }
 
 #app { min-height: 100vh; }
 
-/* ===== 滚动条（霓虹） ===== */
+/* ===== 滚动条（描金） ===== */
 ::-webkit-scrollbar { width: 9px; height: 9px; }
-::-webkit-scrollbar-track { background: rgba(6, 9, 22, 0.6); }
+::-webkit-scrollbar-track { background: rgba(249, 242, 226, 0.7); }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(0, 240, 255, 0.5), rgba(123, 45, 255, 0.5));
+  background: linear-gradient(180deg, rgba(184, 134, 11, 0.55), rgba(138, 43, 30, 0.55));
   border-radius: 5px;
-  border: 1px solid rgba(0, 240, 255, 0.2);
+  border: 1px solid rgba(201, 153, 47, 0.22);
 }
-::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #00f0ff, #7b2dff); }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #c09a2c, #8a2b1e); }
 
 /* ============================================================
-   Element Plus 组件赛博覆盖
+   Element Plus 组件 · 古风重建
    ============================================================ */
 
-/* ---- el-card：霓虹全息面板 ---- */
+/* ---- el-card：朱漆描金面板 ---- */
 .el-card {
   --el-card-bg-color: transparent;
-  --el-card-border-color: var(--cyber-border);
-  background: var(--cyber-panel) !important;
-  border: 1px solid var(--cyber-border) !important;
-  border-radius: 16px !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  --el-card-border-color: var(--border);
+  background: var(--panel) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow:
-    0 0 22px rgba(0, 240, 255, 0.08),
-    0 0 60px rgba(123, 45, 255, 0.06),
-    0 20px 50px rgba(0, 0, 0, 0.5) !important;
+    0 0 0 1px rgba(184, 134, 11, 0.08),
+    0 0 26px rgba(120, 92, 40, 0.14),
+    0 18px 44px rgba(120, 92, 40, 0.16) !important;
   position: relative;
 }
 .el-card__header {
-  border-bottom: 1px solid rgba(0, 240, 255, 0.16) !important;
-  color: var(--cyber-text) !important;
+  border-bottom: 1px solid rgba(184, 134, 11, 0.22) !important;
+  color: var(--text-1) !important;
 }
 
-/* ---- el-input / el-textarea：赛博炫白输入框 ---- */
+/* ---- el-input / el-textarea：宣纸底 + 描金 ---- */
 .el-input__wrapper,
 .el-textarea__inner {
-  --el-input-bg-color: #ffffff;
-  --el-input-text-color: #0b1226;
-  --el-input-border-color: rgba(0, 240, 255, 0.5);
-  --el-input-hover-border-color: #00f0ff;
-  --el-input-focus-border-color: #00f0ff;
-  --el-textarea-bg-color: #ffffff;
-  background-color: #ffffff !important;
-  box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.5), 0 0 12px rgba(0, 240, 255, 0.22) !important;
-  color: #0b1226 !important;
-  border-radius: 10px !important;
+  --el-input-bg-color: var(--ui-field);
+  --el-input-text-color: var(--ui-field-text);
+  --el-input-border-color: rgba(184, 134, 11, 0.5);
+  --el-input-hover-border-color: #b8961f;
+  --el-input-focus-border-color: #b8961f;
+  --el-textarea-bg-color: var(--ui-field);
+  background-color: var(--ui-field) !important;
+  box-shadow: 0 0 0 1px rgba(184, 134, 11, 0.45), inset 0 0 14px rgba(200, 168, 96, 0.1) !important;
+  color: var(--ui-field-text) !important;
+  border-radius: 4px !important;
   transition: box-shadow 0.2s ease !important;
 }
 .el-input__wrapper:hover,
 .el-textarea__inner:hover {
-  box-shadow: 0 0 0 1px #00f0ff, 0 0 16px rgba(0, 240, 255, 0.38) !important;
+  box-shadow: 0 0 0 1px #b8961f, 0 0 14px rgba(184, 134, 11, 0.35) !important;
 }
 .el-input__wrapper.is-focus,
 .el-textarea__inner:focus {
-  background: #ffffff !important;
-  box-shadow: 0 0 0 1px #00f0ff, 0 0 22px rgba(0, 240, 255, 0.5) !important;
+  background: var(--ui-field-focus) !important;
+  box-shadow: 0 0 0 1px #96690a, 0 0 20px rgba(184, 134, 11, 0.42) !important;
 }
 .el-input__inner {
-  color: #0b1226 !important;
-  caret-color: #00a8c8;
+  color: var(--ui-field-text) !important;
+  caret-color: var(--ui-field-icon);
   font-weight: 500;
 }
 .el-input__inner::placeholder,
 .el-textarea__inner::placeholder {
-  color: rgba(70, 92, 130, 0.5) !important;
+  color: var(--ui-ph) !important;
 }
 .el-input__prefix .el-icon,
-.el-input__suffix .el-icon { color: #0a9bb5 !important; }
-.el-input__count { color: rgba(70, 92, 130, 0.55) !important; }
+.el-input__suffix .el-icon { color: var(--ui-field-icon) !important; }
+.el-input__count { color: var(--ui-ph-2) !important; }
 
-/* ---- el-button ---- */
-.el-button:not(.el-button--primary):not(.el-button--text):not(.el-button--link) {
-  background: rgba(10, 16, 38, 0.7) !important;
-  border: 1px solid rgba(0, 240, 255, 0.35) !important;
-  color: #a9f3ff !important;
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.08);
+/* ---- el-button ----
+   ⚠️ `:not(.el-button--link)` 只认 `--link` 修饰符，而 Element Plus 的
+   `<el-button link type="primary">` 生成的是 `is-link` 类（没有 `--link`），
+   所以上面那条「给非主按钮铺纸质底 + 描边」的规则会连带命中 link 按钮，
+   把表格里轻量的「详情 / 删除」画成一块块药丸。这里补一个 `:not(.is-link)`。 */
+.el-button:not(.el-button--primary):not(.el-button--text):not(.el-button--link):not(.is-link):not(.is-text) {
+  background: var(--ui-ghost) !important;
+  border: 1px solid rgba(184, 134, 11, 0.4) !important;
+  color: var(--gold-1) !important;
+  box-shadow: 0 0 10px rgba(184, 134, 11, 0.08);
 }
-.el-button:not(.el-button--primary):not(.el-button--text):not(.el-button--link):hover {
-  border-color: #00f0ff !important;
-  color: #00f0ff !important;
-  box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
-  background: rgba(0, 240, 255, 0.08) !important;
+.el-button:not(.el-button--primary):not(.el-button--text):not(.el-button--link):not(.is-link):not(.is-text):hover {
+  border-color: var(--gold-2) !important;
+  color: var(--gold-hi) !important;
+  box-shadow: 0 0 16px rgba(184, 134, 11, 0.3);
+  background: rgba(184, 134, 11, 0.1) !important;
 }
 .el-button--primary {
-  background: linear-gradient(90deg, #00c2d6, #7b2dff) !important;
+  background: linear-gradient(120deg, #a8791a, #f0d98a 45%, #a8791a) !important;
   border: none !important;
-  color: #fff !important;
-  box-shadow: 0 0 16px rgba(0, 240, 255, 0.4), 0 4px 18px rgba(123, 45, 255, 0.3);
+  color: #3a2409 !important;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 16px rgba(184, 134, 11, 0.4), 0 4px 16px rgba(120, 92, 40, 0.14);
 }
 .el-button--primary:hover {
-  opacity: 0.9;
-  box-shadow: 0 0 24px rgba(0, 240, 255, 0.55), 0 4px 22px rgba(123, 45, 255, 0.4) !important;
+  background: linear-gradient(120deg, #dcbe63, #fff6cf 45%, #dcbe63) !important;
+  box-shadow: 0 0 26px rgba(201, 153, 47, 0.6) !important;
 }
-.el-button--danger { background: linear-gradient(90deg, #ff2d95, #ff3d6e) !important; border: none !important; }
+.el-button--danger { background: linear-gradient(120deg, #8a1a22, #c0392b) !important; border: none !important; color: #ffe9d6 !important; }
+
+/* link 按钮必须清掉底色/边框/投影
+   ⚠️ 上面的 `.el-button--primary` 规则没有排除 `.is-link`，
+   于是 `<el-button link type="primary">详情</el-button>` 会同时拿到
+   金渐变底 + 深色文字 + 投影，表格操作列因此变成一块块金色药丸，
+   把「点开看详情」这种轻动作画得比「删除」还重。
+   danger link（删除）同理，会渲染成实心红块。 */
+.el-button.is-link,
+.el-button.is-text {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  padding: 0;
+}
+.el-button.is-link.el-button--primary,
+.el-button.is-text.el-button--primary { color: var(--gold-2) !important; }
+.el-button.is-link.el-button--primary:hover,
+.el-button.is-text.el-button--primary:hover { color: var(--gold-1) !important; }
+.el-button.is-link.el-button--danger,
+.el-button.is-text.el-button--danger { color: var(--neg) !important; }
+.el-button.is-link.el-button--danger:hover,
+.el-button.is-text.el-button--danger:hover { color: #e04a44 !important; }
+.el-button.is-link.el-button--info { color: var(--text-3) !important; }
+.el-button.is-link.is-disabled { opacity: 0.45; }
 
 /* ---- el-tag ---- */
 .el-tag {
-  --el-tag-bg-color: rgba(0, 240, 255, 0.1);
-  --el-tag-border-color: rgba(0, 240, 255, 0.4);
-  --el-tag-text-color: #00e6ff;
-  background: rgba(0, 240, 255, 0.1) !important;
-  border: 1px solid rgba(0, 240, 255, 0.4) !important;
-  color: #00e6ff !important;
+  --el-tag-bg-color: rgba(184, 134, 11, 0.12);
+  --el-tag-border-color: rgba(184, 134, 11, 0.45);
+  --el-tag-text-color: var(--gold-1);
+  background: rgba(184, 134, 11, 0.12) !important;
+  border: 1px solid rgba(184, 134, 11, 0.45) !important;
+  color: var(--gold-1) !important;
+  border-radius: 3px !important;
 }
-.el-tag--success { background: rgba(0, 230, 166, 0.12) !important; border-color: rgba(0, 230, 166, 0.5) !important; color: #00e6a6 !important; }
-.el-tag--warning { background: rgba(255, 201, 77, 0.12) !important; border-color: rgba(255, 201, 77, 0.5) !important; color: #ffc94d !important; }
-.el-tag--danger { background: rgba(255, 61, 110, 0.12) !important; border-color: rgba(255, 61, 110, 0.5) !important; color: #ff5c84 !important; }
-.el-tag--info { background: rgba(127, 180, 201, 0.12) !important; border-color: rgba(127, 180, 201, 0.45) !important; color: #9fd0e2 !important; }
-.el-tag--primary { background: rgba(0, 240, 255, 0.12) !important; border-color: rgba(0, 240, 255, 0.45) !important; color: #00e6ff !important; }
+.el-tag--success { background: rgba(63, 158, 120, 0.14) !important; border-color: rgba(63, 158, 120, 0.5) !important; color: #7fd3ab !important; }
+.el-tag--warning { background: rgba(168, 112, 10, 0.14) !important; border-color: rgba(168, 112, 10, 0.5) !important; color: #c09a2c !important; }
+.el-tag--danger { background: rgba(201, 48, 43, 0.14) !important; border-color: rgba(201, 48, 43, 0.5) !important; color: #ec7d72 !important; }
+.el-tag--info { background: rgba(125, 101, 64, 0.14) !important; border-color: rgba(125, 101, 64, 0.45) !important; color: var(--ui-tag-info) !important; }
+.el-tag--primary { background: rgba(184, 134, 11, 0.16) !important; border-color: rgba(184, 134, 11, 0.5) !important; color: var(--gold-1) !important; }
 
-/* ---- el-table：深色霓虹表格 ---- */
+/* ---- el-table：檀木案几 ---- */
 .el-table {
-  --el-table-border-color: rgba(0, 240, 255, 0.12);
+  --el-table-border-color: rgba(184, 134, 11, 0.14);
   --el-table-header-bg-color: transparent;
-  --el-table-header-text-color: #00e6ff;
-  --el-table-row-hover-bg-color: rgba(0, 240, 255, 0.06);
-  --el-table-text-color: #cfeffb;
+  --el-table-header-text-color: var(--gold-2);
+  --el-table-row-hover-bg-color: rgba(184, 134, 11, 0.08);
+  --el-table-text-color: var(--ui-body-text);
   background: transparent !important;
-  border-radius: 12px;
+  border-radius: 4px;
 }
+/* 表头：原来叠「金 + 朱」两层渐变，在暖纸底上是一块发浑的橙棕。
+   换成单层极淡金，字距从 1px 收到 0.06em（14px 字号下 1px 已经偏散）。 */
 .el-table th.el-table__cell {
-  background: linear-gradient(180deg, rgba(0, 240, 255, 0.1), rgba(0, 240, 255, 0.04)) !important;
-  color: #00e6ff !important;
-  font-weight: 600;
-  border-bottom: 1px solid rgba(0, 240, 255, 0.25) !important;
+  background: rgba(184, 134, 11, 0.09) !important;
+  color: var(--gold-2) !important;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 12px 0 !important;
+  border-bottom: 1px solid rgba(184, 134, 11, 0.26) !important;
 }
 .el-table tr,
 .el-table td.el-table__cell {
-  background: rgba(5, 8, 20, 0.55) !important;
-  color: #cfeffb !important;
-  border-bottom: 1px solid rgba(0, 240, 255, 0.1) !important;
+  background: var(--ui-cell) !important;
+  color: var(--ui-body-text) !important;
+  /* 行高是「字太小看不清」的另一半原因：14px 的字挤在 8px 行距里，
+     读起来像票据。抬到 13px 上下留白。 */
+  padding: 13px 0 !important;
+  border-bottom: 1px solid rgba(184, 134, 11, 0.08) !important;
+}
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background: var(--ui-cell-alt) !important;
 }
 .el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
-  background: rgba(0, 240, 255, 0.08) !important;
+  background: rgba(184, 134, 11, 0.1) !important;
 }
-.el-table::before { background: rgba(0, 240, 255, 0.12) !important; }
-.el-table__empty-text { color: rgba(160, 210, 235, 0.5) !important; }
+.el-table::before { background: rgba(184, 134, 11, 0.14) !important; }
+.el-table__empty-text { color: var(--ui-dim-2) !important; }
 
 /* ---- el-tabs ---- */
-.el-tabs__item { color: rgba(160, 210, 235, 0.65); font-size: 15px; }
-.el-tabs__item.is-active { color: #00f0ff !important; text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
-.el-tabs__item:hover { color: #00f0ff; }
-.el-tabs__active-bar { background: linear-gradient(90deg, #00f0ff, #ff2d95) !important; height: 3px; border-radius: 2px; box-shadow: 0 0 8px rgba(0, 240, 255, 0.6); }
-.el-tabs__nav-wrap::after { background: rgba(0, 240, 255, 0.15) !important; }
+.el-tabs__item { color: var(--ui-dim); font-size: 15px; font-family: var(--font-serif); letter-spacing: 1px; }
+.el-tabs__item.is-active { color: var(--gold-2) !important; }
+.el-tabs__item:hover { color: var(--gold-1); }
+.el-tabs__active-bar { background: linear-gradient(90deg, transparent, var(--gold-2), transparent) !important; height: 2px; border-radius: 1px; box-shadow: 0 0 8px rgba(184, 134, 11, 0.6); }
+.el-tabs__nav-wrap::after { background: rgba(184, 134, 11, 0.18) !important; }
 
 /* ---- el-pagination ---- */
-.el-pagination { --el-pagination-bg-color: rgba(10, 16, 38, 0.7); --el-pagination-text-color: #a9f3ff; --el-pagination-button-color: #a9f3ff; }
+.el-pagination { --el-pagination-bg-color: var(--ui-ghost); --el-pagination-text-color: var(--gold-1); --el-pagination-button-color: var(--gold-1); }
 .el-pagination .el-pager li {
-  background: rgba(10, 16, 38, 0.7) !important;
-  border: 1px solid rgba(0, 240, 255, 0.25);
-  color: #a9f3ff !important;
-  border-radius: 8px;
+  background: var(--ui-ghost) !important;
+  border: 1px solid rgba(184, 134, 11, 0.25);
+  color: var(--gold-1) !important;
+  border-radius: 3px;
 }
 .el-pagination .el-pager li.is-active {
-  background: linear-gradient(135deg, #00c2d6, #7b2dff) !important;
-  color: #fff !important;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+  background: linear-gradient(120deg, #a8791a, #f0d98a) !important;
+  color: #3a2409 !important;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(184, 134, 11, 0.45);
 }
-.el-pagination .btn-prev, .el-pagination .btn-next { background: rgba(10, 16, 38, 0.7) !important; border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 8px; }
+.el-pagination .btn-prev, .el-pagination .btn-next { background: var(--ui-ghost) !important; border: 1px solid rgba(184, 134, 11, 0.25); border-radius: 3px; }
 
 /* ---- el-alert ---- */
 .el-alert {
-  border: 1px solid rgba(0, 240, 255, 0.25);
-  border-radius: 12px;
-  background: rgba(0, 240, 255, 0.06) !important;
-  color: #a9e8f5 !important;
+  border: 1px solid rgba(184, 134, 11, 0.3);
+  border-radius: 4px;
+  background: rgba(184, 134, 11, 0.07) !important;
+  color: var(--ui-body-text) !important;
 }
 
-/* ---- 弹层（赛博炫白） ---- */
+/* ---- 弹层（宣纸） ---- */
 .el-message {
-  border-radius: 10px;
-  border: 1px solid rgba(0, 240, 255, 0.5);
-  background: rgba(250, 252, 255, 0.97) !important;
-  color: #0b1226;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+  border-radius: 4px;
+  border: 1px solid rgba(184, 134, 11, 0.55);
+  background: var(--ui-popover) !important;
+  color: var(--ui-strong-text);
+  box-shadow: 0 0 22px rgba(184, 134, 11, 0.3);
 }
 .el-dialog {
-  background: rgba(250, 252, 255, 0.98) !important;
-  border: 1px solid rgba(0, 240, 255, 0.6);
-  border-radius: 14px;
-  box-shadow: 0 0 30px rgba(0, 240, 255, 0.3), 0 20px 60px rgba(0, 0, 0, 0.45);
+  background: var(--ui-layer) !important;
+  border: 1px solid rgba(138, 98, 8, 0.6);
+  border-radius: 6px;
+  box-shadow: 0 0 30px rgba(184, 134, 11, 0.28), 0 20px 60px rgba(120, 92, 40, 0.16);
 }
-.el-dialog__title { color: #0b1226 !important; }
+.el-dialog__title { color: var(--ui-layer-title) !important; font-family: var(--font-serif); font-weight: 700; letter-spacing: 2px; }
 .el-message-box {
-  background: rgba(250, 252, 255, 0.98) !important;
-  border: 1px solid rgba(0, 240, 255, 0.6);
-  border-radius: 14px;
-  box-shadow: 0 0 30px rgba(0, 240, 255, 0.3), 0 20px 60px rgba(0, 0, 0, 0.45);
+  background: var(--ui-layer) !important;
+  border: 1px solid rgba(138, 98, 8, 0.6);
+  border-radius: 6px;
+  box-shadow: 0 0 30px rgba(184, 134, 11, 0.28), 0 20px 60px rgba(120, 92, 40, 0.16);
 }
-.el-message-box__title { color: #0b1226 !important; }
-.el-message-box__message { color: #3a4a66 !important; }
-.el-message-box .el-button { color: #0b1226 !important; }
-.el-message-box .el-message-box__headerbtn .el-message-box__close { color: #3a4a66 !important; }
+.el-message-box__title { color: var(--ui-layer-title) !important; font-family: var(--font-serif); }
+.el-message-box__message { color: var(--ui-body-text) !important; }
+.el-message-box .el-button { color: var(--ui-layer-title) !important; }
+.el-message-box .el-button--primary { color: #3a2409 !important; }
+.el-message-box .el-message-box__headerbtn .el-message-box__close { color: var(--ui-layer-dim) !important; }
+
+/* ---- el-select ---- */
+.el-select-dropdown {
+  background: var(--ui-layer) !important;
+  border: 1px solid rgba(138, 98, 8, 0.5) !important;
+}
+.el-select-dropdown__item { color: var(--ui-body-text); }
+.el-select-dropdown__item.is-hovering { background: rgba(184, 134, 11, 0.2) !important; }
+.el-select-dropdown__item.is-selected { color: var(--ui-field-icon) !important; font-weight: 700; }
 
 /* ---- el-loading ---- */
-.el-loading-mask { background: rgba(5, 8, 20, 0.6) !important; backdrop-filter: blur(3px); }
-.el-loading-spinner .path { stroke: #00f0ff !important; }
+.el-loading-mask { background: var(--ui-mask) !important; backdrop-filter: blur(3px); }
+.el-loading-spinner .path { stroke: var(--gold-2) !important; }
 
 /* ============================================================
-   通用赛博工具类
+   通用古风工具类
    ============================================================ */
 
-/* 霓虹面板（带四角角标） */
+/* 朱漆描金面板（四角回纹）
+   注意：类名沿用 cyber-panel，样式已重绘为古风 */
 .cyber-panel {
   position: relative;
-  background: var(--cyber-panel);
-  border: 1px solid var(--cyber-border);
-  border-radius: 16px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 0 22px rgba(0, 240, 255, 0.08), 0 20px 50px rgba(0, 0, 0, 0.5);
+  background:
+    var(--ui-panel-grad) padding-box,
+    linear-gradient(135deg, rgba(184, 134, 11, 0.42), rgba(138, 43, 30, 0.18), rgba(184, 134, 11, 0.42)) border-box;
+  border: 1px solid transparent;
+  /* 圆角 6 → 14：小圆角 + 四角回纹是「古风后台」的语汇；
+     14px 的大圆角配细描边，才和简介页的 .glass 卡片同一个世代。 */
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  /* 阴影去掉那股贴着边的棕色光晕（0 0 26px 会糊出一圈脏边），
+     换成「一层贴地细影 + 一层大范围柔影」，深度有了、边界干净了。 */
+  box-shadow:
+    inset 0 0 60px rgba(184, 134, 11, 0.05),
+    0 2px 10px rgba(90, 68, 30, 0.07),
+    0 26px 60px -30px rgba(90, 68, 30, 0.5);
 }
+/* 左右云纹角饰 —— 跟着大圆角内缩，透明度压到 0.55：它是暗纹，不是画框 */
 .cyber-panel::before,
 .cyber-panel::after {
   content: '';
   position: absolute;
-  width: 26px; height: 26px;
-  border: 2px solid #00f0ff;
+  width: 24px; height: 24px;
+  border: 1px solid var(--gold-3);
   pointer-events: none;
-  opacity: 0.85;
-  filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.8));
+  opacity: 0.5;
+  filter: drop-shadow(0 0 5px rgba(184, 134, 11, 0.4));
 }
-.cyber-panel::before { top: -2px; left: -2px; border-right: none; border-bottom: none; border-radius: 16px 0 0 0; }
-.cyber-panel::after { bottom: -2px; right: -2px; border-left: none; border-top: none; border-radius: 0 0 16px 0; }
+.cyber-panel::before {
+  top: 10px; left: 10px;
+  border-right: none; border-bottom: none;
+  border-radius: 12px 0 0 0;
+  box-shadow: 2px 2px 0 -1px rgba(184, 134, 11, 0.28);
+}
+.cyber-panel::after {
+  bottom: 10px; right: 10px;
+  border-left: none; border-top: none;
+  border-radius: 0 0 12px 0;
+  box-shadow: -2px -2px 0 -1px rgba(184, 134, 11, 0.28);
+}
 
-/* 霓虹渐变标题 */
+/* 描金标题 */
 .cyber-title {
-  background: linear-gradient(90deg, #00f0ff, #7b2dff, #ff2d95);
+  background: linear-gradient(100deg, #7d5a0c, #a8791a 40%, #d4b45c 55%, #96690a);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.neon-text { color: #00f0ff; text-shadow: 0 0 10px rgba(0, 240, 255, 0.6); }
-.neon-pink { color: #ff2d95; text-shadow: 0 0 10px rgba(255, 45, 149, 0.6); }
+.neon-text { color: var(--gold-2); text-shadow: 0 0 10px rgba(184, 134, 11, 0.5); }
+.neon-pink { color: var(--vermilion); text-shadow: 0 0 10px rgba(184, 35, 47, 0.5); }
 
-/* 页面标题（带霓虹渐变 + 扫描下划线） */
+/* 页面标题（宋体描金 + 落款式下划线）
+   标题文字是 background-clip:text 的渐变金，本身不透明但颜色偏浅，
+   直接压在樱花/夜景这类高对比布景上会糊成一片，所以给整条标题铺一层「卷标」纸底，
+   越往右越淡，既有古风辨识度又不把整页盖死。 */
 .cyber-page-head {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
+  padding: 10px 22px 10px 14px;
+  border-radius: 4px;
+  border-left: 2px solid var(--gold-1);
+  background: var(--ui-head-grad);
+  box-shadow: 0 2px 16px rgba(120, 92, 40, 0.1);
 }
 .cyber-page-title {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  background: linear-gradient(90deg, #00f0ff, #7b2dff);
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  background: linear-gradient(100deg, #7d5a0c, #a8791a 40%, #d4b45c 55%, #96690a);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.35));
+  filter: drop-shadow(0 0 12px rgba(184, 134, 11, 0.35));
   position: relative;
 }
 .cyber-page-title::after {
   content: '';
   position: absolute;
-  left: 0; bottom: -6px;
-  width: 100%; height: 2px;
-  background: linear-gradient(90deg, #00f0ff, transparent);
-  box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+  left: 0; bottom: -7px;
+  width: 100%; height: 1px;
+  background: linear-gradient(90deg, var(--gold-3), rgba(184, 134, 11, 0.1), transparent);
 }
-.cyber-page-sub { font-size: 12.5px; color: var(--cyber-text-dim); letter-spacing: 0.5px; }
+.cyber-page-sub {
+  font-size: 12.5px;
+  color: var(--text-2);
+  letter-spacing: 1.5px;
+  margin-top: 6px;
+}
 /* ============================================================
-   赛博增强：glitch 故障 / 光扫 / hover 辉光 / 漂浮光点
+   古风字体增强：标题类统一宋体（全局生效，覆盖各组件默认字体）
    ============================================================ */
-/* glitch 故障标题（偶尔故障闪烁） */
-@keyframes glitchShift {
-  0%, 85%, 100% { transform: translate(0, 0); opacity: 1; }
-  86% { transform: translate(-2px, 1px); opacity: 0.9; }
-  88% { transform: translate(2px, -1px); opacity: 1; }
-  90% { transform: translate(-1px, 0); opacity: 0.92; }
-  92% { transform: translate(0, 0); opacity: 1; }
+.cyber-page-title,
+.brand-title,
+.form-title,
+.chat-title,
+.head-title,
+.result-label,
+.empty-main,
+.t1,
+.level,
+.chart-title,
+.word-cell,
+.stat-num,
+.advice-title,
+.page-title,
+.brand-text {
+  font-family: var(--font-serif);
 }
-.cyber-page-title {
-  animation: glitchShift 7s ease infinite;
+/* 中文标签类用宋体，保持书卷气 */
+.chat-sub,
+.form-sub,
+.desc,
+.empty-tip,
+.empty-sub,
+.t2,
+.head-sub,
+.level-desc,
+.cyber-page-sub,
+.result-disclaimer,
+.disclaimer,
+.samples-label,
+.kw-label,
+.meta-item i,
+.scale-labels,
+.option-label,
+.question-text,
+.concern-title,
+.record-table,
+.hud-key,
+.role-tag {
+  font-family: var(--font-serif);
 }
-/* cyber-panel hover：辉光增强 + 微抬升 */
+/* 编号 / 数值 / 制式标签走衬线数字 */
+.menu-no,
+.stream-title,
+.stat-code,
+.holo-id,
+.er-label,
+.title-path,
+.q-no,
+.sr-score,
+.score-num,
+.clock,
+.page-status,
+.engine-badge,
+.kw-tag {
+  font-family: var(--font-num);
+}
+
+/* ============================================================
+   古风动效：金箔流光 / 描金呼吸 / 浮金屑
+   ============================================================ */
+/* 面板 hover：金光增强 */
 .cyber-panel {
-  transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
+  transition: box-shadow 0.4s ease, transform 0.4s ease, border-color 0.4s ease;
 }
 .cyber-panel:hover {
-  border-color: rgba(0, 240, 255, 0.55);
-  box-shadow: 0 0 28px rgba(0, 240, 255, 0.16), 0 0 80px rgba(123, 45, 255, 0.08), 0 24px 60px rgba(0, 0, 0, 0.55);
+  border-color: rgba(201, 153, 47, 0.55);
+  box-shadow:
+    inset 0 0 70px rgba(184, 134, 11, 0.1),
+    0 0 34px rgba(184, 134, 11, 0.16),
+    0 24px 56px rgba(120, 92, 40, 0.18);
   transform: translateY(-2px);
 }
-/* 主按钮流光扫过 */
+/* 主按钮金箔流光 */
 .el-button--primary {
   position: relative;
   overflow: hidden;
@@ -347,8 +574,8 @@ body {
   top: 0; bottom: 0;
   width: 42%;
   left: -60%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-  animation: btnSweep 3.4s ease-in-out infinite;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: btnSweep 4.2s ease-in-out infinite;
   pointer-events: none;
 }
 @keyframes btnSweep {
@@ -356,30 +583,117 @@ body {
   55% { left: 140%; }
   100% { left: 140%; }
 }
-/* 全局漂浮霓虹光点 */
+/* 全局浮金屑 */
 .cyber-spark {
   position: fixed;
-  width: 4px; height: 4px;
+  width: 5px; height: 5px;
   border-radius: 50%;
-  background: #00f0ff;
-  box-shadow: 0 0 10px #00f0ff, 0 0 22px rgba(0, 240, 255, 0.6);
+  background: var(--gold-2);
+  box-shadow: 0 0 10px var(--gold-2), 0 0 24px rgba(201, 153, 47, 0.55);
   z-index: 6;
   pointer-events: none;
   opacity: 0;
-  animation: sparkFloat var(--sd, 12s) linear infinite;
+  animation: sparkFloat var(--sd, 14s) linear infinite;
   animation-delay: var(--dl, 0s);
 }
 .cyber-spark.sp-pink {
-  background: #ff2d95;
-  box-shadow: 0 0 10px #ff2d95, 0 0 22px rgba(255, 45, 149, 0.6);
+  background: var(--vermilion);
+  box-shadow: 0 0 10px var(--vermilion), 0 0 22px rgba(184, 35, 47, 0.5);
 }
 .cyber-spark.sp-gold {
-  background: #ffe600;
-  box-shadow: 0 0 10px #ffe600, 0 0 22px rgba(255, 230, 0, 0.6);
+  background: var(--gold-hi);
+  box-shadow: 0 0 12px var(--gold-hi), 0 0 26px rgba(230, 200, 96, 0.7);
 }
 @keyframes sparkFloat {
   0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
-  10% { opacity: 0.95; }
-  88% { opacity: 0.95; }
-  100% { transform: translate(var(--dx, 220px), var(--dy, -420px)) scale(1.15); opacity: 0; }
+  12% { opacity: 0.9; }
+  86% { opacity: 0.9; }
+  100% { transform: translate(var(--dx, 220px), var(--dy, -420px)) scale(1.1); opacity: 0; }
 }
+
+/* ============================================================
+   备选主题：富丽亮金（glory）
+   ------------------------------------------------------------
+   与默认「沉稳描金」的差别：纸底更暖更厚、金更赤更饱和、描边更实、内辉更盛。
+   入口：自在居 · 布景 · 主题 卡片（main.js 启动时也会按 localStorage.theme 挂上属性）。
+
+   ⚠️ 两套主题都是「浅纸底 + 深字」。正文色是 #43301a，
+   任何把底压深的写法都会让文字直接糊掉 —— 这个块早期是暗色时代的产物，
+   侧栏与面板渐变终点写过 rgba(40,19,9,.9)，一切到 glory 整页发黑，
+   而断言只看令牌数值，根本发现不了。改这里请用截图复核。
+   ============================================================ */
+html[data-theme='glory'] {
+  /* 金：往赤金方向暖一档，不是往浅里调（浅金压纸底读不出来） */
+  --gold-hi: #f0cd62;
+  --gold-1: #c2921c;
+  --gold-2: #a8760f;
+  --gold-3: #91640a;
+  --gold-4: #77530a;
+  --gold-5: #58400d;
+
+  /* 纸底：更暖更厚 */
+  --ink-0: #fffcf3;
+  --ink-1: #faf1db;
+  --ink-2: #f3e3c2;
+  --ink-3: #ead2a6;
+
+  /* 面板更暖、描边更实、内辉更盛，但始终保持高不透明度（布景会透上来）
+     底色刻意比默认明显黄一档 —— 差异太小时用户点完看不出换了主题 */
+  --panel: rgba(252, 243, 221, 0.96);
+  --panel-2: rgba(250, 239, 213, 0.93);
+  --border: rgba(184, 134, 11, 0.44);
+  --border-strong: rgba(184, 134, 11, 0.72);
+  --glow: rgba(201, 153, 47, 0.4);
+  --app-bg: #faf1db;
+
+  --cyber-bg: #faf1db;
+  --cyber-bg-2: #f3e3c2;
+  --cyber-text: #43301a;
+  --cyber-text-dim: #7d6540;
+  --cyber-panel: rgba(252, 243, 221, 0.9);
+  --cyber-border: rgba(184, 134, 11, 0.44);
+  --text-1: #43301a;
+  --text-2: #7d6540;
+
+  /* Element Plus 同步：主色偏赤金，仍保证在纸底上可读 */
+  --el-color-primary: #91640a;
+  --el-color-primary-light-3: #a8760f;
+  --el-color-primary-light-5: #c2921c;
+  --el-color-primary-dark-2: #6f4e06;
+}
+
+/* 背景层同步（多一层 html 标签选择器，可稳定覆盖组件内 scoped 样式）
+   ⚠️ 全部保持浅色 —— 这是「暖金纸底」，不是暗夜金 */
+html[data-theme='glory'] .particle-bg {
+  background: radial-gradient(ellipse at 50% 18%, #fdf5e0 0%, #f7e9c9 38%, #faf1db 68%, #ecd9b4 100%);
+}
+html[data-theme='glory'] .splash {
+  background: radial-gradient(ellipse at 50% 34%, #fdf5e0 0%, #f7e9c9 52%, #ecd9b4 100%);
+}
+html[data-theme='glory'] .sidebar {
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.96) 0%, rgba(250, 241, 222, 0.94) 100%);
+}
+html[data-theme='glory'] .topbar {
+  background: rgba(253, 247, 232, 0.86);
+}
+html[data-theme='glory'] .cyber-panel {
+  background:
+    linear-gradient(180deg, rgba(252, 243, 221, 0.97), rgba(249, 237, 211, 0.96)) padding-box,
+    linear-gradient(135deg, rgba(184, 134, 11, 0.72), rgba(138, 43, 30, 0.34), rgba(184, 134, 11, 0.72)) border-box;
+  box-shadow:
+    inset 0 0 70px rgba(184, 134, 11, 0.12),
+    0 0 28px rgba(120, 92, 40, 0.17),
+    0 18px 44px rgba(120, 92, 40, 0.17);
+}
+/* 页面标题那层「卷标」纸底也跟着变暖，否则白条压在暖面板上会像贴反了 */
+html[data-theme='glory'] .cyber-page-head {
+  background: linear-gradient(100deg,
+    rgba(252, 243, 221, 0.96) 0%,
+    rgba(250, 240, 217, 0.88) 58%,
+    rgba(250, 240, 217, 0.42) 100%);
+}
+/* 有照片时 ParticleBackground 的 .has-photo 规则更具体，会盖过这条（那边本来就是浅暗角），无害 */
+html[data-theme='glory'] .vignette {
+  background: radial-gradient(ellipse at center, transparent 46%, rgba(168, 140, 92, 0.16) 100%);
+}
+

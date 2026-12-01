@@ -35,16 +35,21 @@ DROP TABLE IF EXISTS sentiment_record;
 CREATE TABLE sentiment_record (
   id             BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
   user_id        BIGINT       NOT NULL COMMENT '所属用户',
+  category       VARCHAR(20)  NOT NULL DEFAULT 'personal' COMMENT '分析分类：personal 个人情感 / product 商品分析',
   content        TEXT         NOT NULL COMMENT '待分析文本',
   sentiment_type TINYINT      NOT NULL DEFAULT 0 COMMENT '情感结果：1 正向 / 0 中性 / -1 负向',
   score          DECIMAL(8,4) DEFAULT 0 COMMENT '情感得分',
   confidence     DECIMAL(8,4) DEFAULT 0 COMMENT '置信度（0~1）',
   keywords       VARCHAR(255) DEFAULT NULL COMMENT '命中的情感关键词（逗号分隔）',
   engine_type    VARCHAR(20)  NOT NULL DEFAULT 'dictionary' COMMENT '分析引擎：dictionary',
+  reviewed       TINYINT      NOT NULL DEFAULT 0 COMMENT '是否已人工复核：0 未复核 / 1 已复核',
+  manual_type    TINYINT      NULL DEFAULT NULL COMMENT '人工判定：1 正向 / 0 中性 / -1 负向；NULL 表示认可模型结果',
   create_time    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '分析时间',
   deleted        TINYINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除：0 否 1 是',
   PRIMARY KEY (id),
-  KEY idx_user_time (user_id, create_time)
+  KEY idx_user_time (user_id, create_time),
+  KEY idx_user_cat_time (user_id, category, create_time),
+  KEY idx_user_reviewed (user_id, reviewed)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='情感分析记录表';
 
 -- ------------------------------------------------------------

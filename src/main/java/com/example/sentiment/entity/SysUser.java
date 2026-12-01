@@ -25,6 +25,9 @@ public class SysUser {
 
     private String nickname;
 
+    /** 邮箱（登录凭据之一，注册时核验） */
+    private String email;
+
     private String avatar;
 
     /** USER / ADMIN */

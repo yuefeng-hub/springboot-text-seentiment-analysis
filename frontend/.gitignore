@@ -1,0 +1,26 @@
+# ---------- 依赖与构建产物 ----------
+node_modules/
+dist/
+.vite/
+*.local
+
+# ---------- 日志 ----------
+*.log
+npm-debug.log*
+
+# ---------- Agent 工作区 ----------
+# .workbuddy 是 AI 助手的工作目录（项目记忆、审计脚本、截图），不是项目代码。
+# 里面体积大且变动频繁，整体忽略；需要留档时单独备份。
+.workbuddy/
+
+# ---------- 验证产物（截图 / 导出的 docx / 巡检报告） ----------
+verify*/
+sweep*/
+# widths.mjs 每次都往项目根写一份，别让它混进提交
+widths.json
+
+# ---------- IDE / 系统 ----------
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

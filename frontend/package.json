@@ -5,19 +5,23 @@
   "description": "在线文本情感分析系统 - Vue3 前端",
   "scripts": {
     "dev": "vite",
+    "dev:lan": "vite --host",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
     "axios": "^1.7.2",
+    "docx": "^9.5.1",
     "echarts": "^5.5.0",
     "element-plus": "^2.7.6",
+    "three": "^0.187.0",
     "vue": "^3.4.27",
     "vue-router": "^4.3.2"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.4",
+    "unplugin-vue-components": "^0.27.5",
     "vite": "^5.2.11"
   }
 }

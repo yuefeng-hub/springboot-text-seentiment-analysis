@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
@@ -16,6 +17,7 @@ import java.util.Map;
 /**
  * AI 问答接口
  */
+@Tag(name = "AI 问答", description = "解语轩的对话接口；未配置 Key 时降级为纯词典结果")
 @RestController
 @RequestMapping("/api/ai")
 public class AiController {

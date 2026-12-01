@@ -1,0 +1,595 @@
+/* ============================================================
+   THEME · INK（墨夜描金）—— 深色主题
+   ------------------------------------------------------------
+   用途：把整套系统切回深色期的那一套观感（深墨底 / 亮金 / 毛玻璃），
+   与「沉稳描金 gold」「富丽亮金 glory」并列，由 html[data-theme] 切换。
+
+   为什么单独一个文件而不是塞进 index.css：
+   index.css 的 :root 有 400 多行、且混着两套浅色主题的说明；
+   深色是**另一套世界观**（浅底压暗、深底提亮），混在一起以后没人敢改。
+
+   ⚠️ 三条铁律（都是踩过的坑）：
+   1. **金要反过来调**。浅底上「压暗才读得清」，深底上必须「提亮」——
+      直接把 gold 主题的 #96690a 搬过来，深底上是一团黑褐。
+   2. **写死浅色的地方不会跟随**。index.css 里 EP 覆盖已抽成 --ui-* 令牌；
+      但各 .vue 的 scoped 样式里还有一批硬编码米白，只能点名覆盖（见文件末尾）。
+      扫描工具：.workbuddy/audit/scan-light.mjs
+   3. **面板不能真半透明**。布景图是高对比实拍，深底上 0.05 的白会把枝干
+      透成一块块脏斑；深色面板用「极低透明度白」是对的，但必须配合高模糊。
+   ============================================================ */
+
+html[data-theme='ink'] {
+  /* 让浏览器原生控件（滚动条、下拉、日期选择器、autofill）也走深色 ——
+     少了这一行，深色背景下会冒出浅色的原生 select 和白色滚动条 */
+  color-scheme: dark;
+
+  /* ---- 纸底 → 墨底（浅 → 深） ---- */
+  --ink-0: #161718;
+  --ink-1: #121314;
+  --ink-2: #0e0f10;
+  --ink-3: #1b1c1e;
+
+  /* ---- 文字：翻成暖白 ---- */
+  --text-1: #eae7e0;
+  --text-2: rgba(234, 231, 224, 0.66);
+  --text-3: rgba(234, 231, 224, 0.52);
+
+  /* ---- 面板 / 描边：低透明度白 + 发丝线 ---- */
+  --panel: rgba(255, 255, 255, 0.045);
+  --panel-2: rgba(255, 255, 255, 0.03);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --glow: rgba(230, 200, 96, 0.22);
+  --app-bg: #0b0c0c;
+
+
+  /* ---- 金阶：深底上整体提亮，最暗的一档也要能读 ---- */
+  --gold-hi: #ffeaa0;
+  --gold-1: #e6c860;
+  --gold-2: #d9b558;
+  --gold-3: #c9a227;
+  --gold-4: #a8862a;
+  --gold-5: #7d6420;
+
+  /* ---- 朱 / 玉：深底上同样提亮一档，否则朱砂变黑点 ---- */
+  --vermilion: #e8695f;
+  --vermilion-dp: #c9504a;
+  --cinnabar: #e8695f;
+  --zitan: #c77a5c;
+  --jade: #4fbf95;
+  --jade-dp: #3d9b78;
+
+  /* ---- 情感语义色 ---- */
+  --pos: #4fbf95;
+  --neu: #e6c860;
+  --neg: #d9736b;
+
+  /* ---- 兼容别名 ---- */
+  --cyber-bg: #0e0f10;
+  --cyber-bg-2: #121314;
+  --cyber-cyan: #d9b558;
+  --cyber-pink: #e8695f;
+  --cyber-purple: #c77a5c;
+  --cyber-yellow: #e6c860;
+  --cyber-text: #eae7e0;
+  --cyber-text-dim: rgba(234, 231, 224, 0.66);
+  --cyber-panel: rgba(255, 255, 255, 0.045);
+  --cyber-panel-2: rgba(255, 255, 255, 0.03);
+  --cyber-border: rgba(255, 255, 255, 0.1);
+
+  /* ---- UI 材质层（与 index.css 的 --ui-* 一一对应） ---- */
+  --ui-field: #17181a;
+  --ui-field-focus: #1c1d1f;
+  --ui-field-text: #eae7e0;
+  --ui-field-icon: #c9a227;
+  --ui-ph: rgba(234, 231, 224, 0.36);
+  --ui-ph-2: rgba(234, 231, 224, 0.42);
+  --ui-ghost: rgba(255, 255, 255, 0.055);
+  --ui-cell: rgba(255, 255, 255, 0.028);
+  --ui-cell-alt: rgba(255, 255, 255, 0.05);
+  --ui-layer: linear-gradient(180deg, #1b1c1e, #141517);
+  --ui-layer-title: #eae7e0;
+  --ui-layer-dim: rgba(234, 231, 224, 0.6);
+  --ui-body-text: rgba(234, 231, 224, 0.82);
+  --ui-strong-text: #f3f0e9;
+  --ui-popover: rgba(26, 27, 29, 0.98);
+  --ui-mask: rgba(11, 12, 12, 0.68);
+  --ui-dim: rgba(234, 231, 224, 0.55);
+  --ui-dim-2: rgba(234, 231, 224, 0.4);
+  --ui-tag-info: rgba(234, 231, 224, 0.72);
+  --ui-panel-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.062), rgba(255, 255, 255, 0.034));
+  --ui-head-grad: linear-gradient(100deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.035) 58%,
+    rgba(255, 255, 255, 0.008) 100%);
+
+  /* ---- Element Plus ---- */
+  --el-color-primary: #c9a227;
+  --el-color-primary-light-3: #d9b558;
+  --el-color-primary-light-5: #b8902a;
+  --el-color-primary-light-7: rgba(201, 162, 39, 0.45);
+  --el-color-primary-light-8: rgba(201, 162, 39, 0.28);
+  --el-color-primary-light-9: rgba(201, 162, 39, 0.16);
+  --el-color-primary-dark-2: #e6c860;
+  --el-color-success: #4fbf95;
+  --el-color-warning: #e6c860;
+  --el-color-danger: #e8695f;
+  --el-color-error: #e8695f;
+  --el-color-info: rgba(234, 231, 224, 0.6);
+  --el-text-color-primary: #eae7e0;
+  --el-text-color-regular: rgba(234, 231, 224, 0.8);
+  --el-text-color-secondary: rgba(234, 231, 224, 0.55);
+  --el-border-color: rgba(255, 255, 255, 0.14);
+  --el-bg-color: #17181a;
+  --el-bg-color-overlay: #1b1c1e;
+  --el-fill-color-blank: #17181a;
+}
+
+html[data-theme='ink'] body {
+  background: var(--ink-2);
+  color: var(--text-1);
+}
+
+/* 滚动条：浅色版是米黄轨道 + 描金滑块，深底上轨道会亮成一条白边 */
+html[data-theme='ink'] ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); }
+html[data-theme='ink'] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(230, 200, 96, 0.5), rgba(232, 105, 95, 0.45));
+  border-color: rgba(230, 200, 96, 0.2);
+}
+
+/* ============================================================
+   通用古风工具类 · 深色版
+   ============================================================ */
+
+/* 描金标题：浅底上那套 #7d5a0c → #96690a 的深金在墨底上等于隐形 */
+html[data-theme='ink'] .cyber-title,
+html[data-theme='ink'] .cyber-page-title {
+  background: linear-gradient(100deg, #d9b558, #ffeaa0 40%, #fff6cf 55%, #c9a227);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+html[data-theme='ink'] .cyber-page-title {
+  filter: drop-shadow(0 0 16px rgba(230, 200, 96, 0.28));
+}
+html[data-theme='ink'] .cyber-page-title::after {
+  background: linear-gradient(90deg, var(--gold-2), rgba(230, 200, 96, 0.16), transparent);
+}
+/* 页头底色不在这里改：它写在 `.shell .sh-main .cyber-page-head`（0,3,0），
+   本文件的 `html[data-theme='ink'] .xxx`（0,2,1）压不住，只能改 --shell-head-grad 令牌。
+   这里只管描边与投影。 */
+html[data-theme='ink'] .cyber-page-head {
+  border-left-color: var(--gold-1);
+  box-shadow: 0 4px 26px rgba(0, 0, 0, 0.4);
+}
+
+/* 朱漆面板：浅色版是「纸底 + 描金描边」，深色版改「极低白 + 亮金描边」
+   ⚠️ 2026-11-17：原来沿用浅色的「渐变描边」双层写法 —— 第二层（描金渐变）
+   铺满 border-box，而它上面那层白的 alpha 只有 0.06，金/朱就从底下透上来，
+   整块面板泛出一层发闷的褐。深色下顶层的白几乎透明，这条路走不通，
+   改成实色背景 + 实色边框。 */
+html[data-theme='ink'] .cyber-panel {
+  background: var(--panel);
+  border: 1px solid rgba(230, 200, 96, 0.22);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 2px 10px rgba(0, 0, 0, 0.25),
+    0 26px 60px -30px rgba(0, 0, 0, 0.7);
+}
+html[data-theme='ink'] .cyber-panel::before,
+html[data-theme='ink'] .cyber-panel::after {
+  border-color: var(--gold-3);
+  filter: drop-shadow(0 0 6px rgba(230, 200, 96, 0.45));
+}
+
+/* 表格头：浅色版是金/朱半透明叠在纸底上，墨底上会变成两块脏色 */
+/* 表头：与浅色版同步收成单层淡金（原来金 + 朱两层，在墨底上是一块发褐的条） */
+html[data-theme='ink'] .el-table th.el-table__cell {
+  background: rgba(230, 200, 96, 0.08) !important;
+  border-bottom-color: rgba(230, 200, 96, 0.2) !important;
+}
+html[data-theme='ink'] .el-table {
+  --el-table-border-color: rgba(255, 255, 255, 0.08);
+  --el-table-row-hover-bg-color: rgba(230, 200, 96, 0.09);
+}
+html[data-theme='ink'] .el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
+  background: rgba(230, 200, 96, 0.09) !important;
+}
+html[data-theme='ink'] .el-table::before { background: rgba(255, 255, 255, 0.08) !important; }
+
+/* 金色主按钮：金底深字在深底上依然成立，只把投影换成黑色 */
+html[data-theme='ink'] .el-button--primary {
+  box-shadow: 0 0 18px rgba(230, 200, 96, 0.3), 0 4px 16px rgba(0, 0, 0, 0.36);
+}
+html[data-theme='ink'] .el-button--primary::after {
+  /* 金箔流光在深色下要更含蓄，否则一条白杠扫过很扎眼 */
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+}
+html[data-theme='ink'] .el-button:not(.el-button--primary):not(.el-button--text):not(.el-button--link) {
+  border-color: rgba(230, 200, 96, 0.32) !important;
+}
+
+/* 输入框：浅色版内阴影是「纸面凹下去」，墨底上要改成「玻璃凹下去」 */
+html[data-theme='ink'] .el-input__wrapper,
+html[data-theme='ink'] .el-textarea__inner {
+  box-shadow: 0 0 0 1px rgba(230, 200, 96, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html[data-theme='ink'] .el-input__wrapper:hover,
+html[data-theme='ink'] .el-textarea__inner:hover {
+  box-shadow: 0 0 0 1px rgba(230, 200, 96, 0.55), 0 0 14px rgba(230, 200, 96, 0.18) !important;
+}
+html[data-theme='ink'] .el-input__wrapper.is-focus,
+html[data-theme='ink'] .el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--gold-1), 0 0 20px rgba(230, 200, 96, 0.28) !important;
+}
+
+/* 弹窗 / 下拉：投影在墨底上要加深，否则浮层和背景糊在一起 */
+html[data-theme='ink'] .el-dialog,
+html[data-theme='ink'] .el-message-box {
+  border-color: rgba(230, 200, 96, 0.34);
+  box-shadow: 0 0 34px rgba(230, 200, 96, 0.12), 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+html[data-theme='ink'] .el-message {
+  border-color: rgba(230, 200, 96, 0.4);
+  box-shadow: 0 0 24px rgba(230, 200, 96, 0.16), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+html[data-theme='ink'] .el-select-dropdown {
+  border-color: rgba(230, 200, 96, 0.3) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+html[data-theme='ink'] .el-popper__arrow::before {
+  background: #1b1c1e !important;
+  border-color: rgba(230, 200, 96, 0.34) !important;
+}
+html[data-theme='ink'] .el-tag--info {
+  color: var(--ui-tag-info) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ============================================================
+   内页外壳（shell.css 是浅纸描金写死的，这里整层翻成墨夜）
+   ============================================================ */
+html[data-theme='ink'] .shell {
+  --shell-ink: #eae7e0;
+  --shell-ink-2: rgba(234, 231, 224, 0.72);
+  --shell-dim: rgba(234, 231, 224, 0.5);
+  --shell-dim-2: rgba(234, 231, 224, 0.3);
+  --shell-hair: rgba(255, 255, 255, 0.09);
+  --shell-glass: rgba(255, 255, 255, 0.05);
+  /* 顶栏小药丸：深色下是「低透明白」，不是米白 —— 米白会在墨底上冒三块白斑 */
+  --shell-chip: rgba(255, 255, 255, 0.07);
+  --shell-chip-hover: rgba(255, 255, 255, 0.13);
+
+  /* ---- 壳层纸底 → 墨底 ----
+     索引条 / 章节标题 / 工具条 都压在实拍布景上，所以不能取纯色：
+     越往右越透，字看得见，纸又不像一块实心板。 */
+  --shell-paper-grad: linear-gradient(90deg,
+    rgba(30, 28, 25, 0.9) 0%,
+    rgba(24, 23, 20, 0.76) 62%,
+    rgba(20, 19, 17, 0.46) 100%);
+  --shell-head-grad: linear-gradient(100deg,
+    rgba(32, 30, 26, 0.94) 0%,
+    rgba(26, 25, 22, 0.9) 58%,
+    rgba(22, 21, 19, 0.78) 88%,
+    rgba(20, 19, 17, 0.6) 100%);
+  --shell-tool-grad: linear-gradient(90deg,
+    rgba(34, 32, 28, 0.92) 0%,
+    rgba(26, 25, 22, 0.82) 70%,
+    rgba(22, 21, 19, 0.62) 100%);
+  --shell-skel-grad: linear-gradient(100deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.05));
+  --shell-pop-bg: rgba(26, 25, 22, 0.97);
+  --shell-avatar-bg: rgba(255, 255, 255, 0.1);
+  /* 分隔菱形外圈那道「纸色留白」：深底上必须换墨，否则一圈白箍 */
+  --shell-halo: rgba(22, 21, 19, 0.92);
+  /* 纸面顶部 1px 内高光：深色下压到几乎看不见，只留一点玻璃边 */
+  --shell-inset-hi: rgba(255, 255, 255, 0.08);
+  --shell-gold: #e6c860;
+  --shell-gold-2: #c9a227;
+  --shell-gold-hi: #ffeaa0;
+  --shell-jade: #4fbf95;
+  --shell-red: #e8695f;
+  --shell-blur: blur(24px) saturate(1.35);
+  /* 氛围层：墨夜下网格用极低的白、光斑用金与玉，浓度比浅色高一档才看得见 */
+  --sh-grid: rgba(255, 255, 255, 0.045);
+  --sh-grid-op: 0.85;
+  --sh-glow-a: rgba(230, 200, 96, 0.1);
+  --sh-glow-b: rgba(79, 191, 149, 0.06);
+}
+
+/* 退位纱：浅色版是「白纱压布景」，深色版必须反过来压暗，否则整卷发灰白。
+   2026-11-17：从「中性黑纱」改成「夜蓝纱」—— 简介页首屏是 #0b1420 的夜空，
+   内页若压成中性黑，两边的「夜」不是一个颜色，来回切换会发现色温在跳。
+   同时把浓度提到 0.62/0.78/0.9：实拍图（樱枝、花径）的褐色枝干原先还透出
+   三成，整页发闷发脏；压到一成以下后，布景只当水墨肌理。 */
+html[data-theme='ink'] .sh-veil {
+  /* 先压一层近乎实色的夜蓝，再叠径向渐隐。
+     只靠半透明纱时，照片里的「暗部 vs 暗部」仍会拉开对比，页面上就浮着
+     一大块一大块的深褐剪影；先铺实色把对比压平，剩下的才叫氛围。
+     ⚠️ 2026-11-17：原写 0.8/0.86/0.9 + 照片 brightness(.34)，压得过头了 ——
+     换底图后整屏像素差只有 0.28（肉眼＝没变），用户会以为切换按钮坏了。
+     根因是**两层纱相乘**：底图自带的 darkScrim 已经压到 0.6 左右（见 backgrounds.js），
+     这里再叠 0.8，照片只剩不到 10%。现在这层只补气氛（0.22/0.28/0.34），
+     压暗交给 darkScrim，实测换图差回到可见区间，文字对比度也还够。 */
+  background:
+    linear-gradient(180deg,
+      rgba(11, 17, 28, 0.28) 0%,
+      rgba(9, 14, 23, 0.28) 60%,
+      rgba(8, 11, 19, 0.34) 100%),
+    radial-gradient(ellipse 76% 60% at 50% 30%,
+      rgba(13, 21, 34, 0.18) 0%,
+      rgba(9, 14, 24, 0.26) 56%,
+      rgba(7, 10, 17, 0.34) 100%);
+}
+
+/* 布景：浅色版「压饱和 + 提亮」，深色版要压暗，不然实拍照片会把字吃掉。
+   2026-11-17 二次调整：blur 12px 虚化出的大块灰紫剪影是整卷显廉价的最大来源，
+   加到 22px + 再压饱和（0.5）与对比（0.72）后只剩一片柔和的夜色云；
+   brightness 保持 0.6 不再压低 —— 别低于 0.45：那会让三张内置底图在墨夜下
+   变成同一块黑（实测换图差 0.28，等于没变）。 */
+html[data-theme='ink'] .shell .bg-photo {
+  filter: saturate(0.5) contrast(0.72) brightness(0.6) blur(22px);
+  transform: scale(1.1);
+}
+
+/* 顶栏：墨色玻璃。alpha 比浅色版更低 + blur 更大，才看得出「透」 */
+html[data-theme='ink'] .sh-nav {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  /* 与浅色版同步往下压一档：0.5/0.36 → 0.4/0.26。
+     深色玻璃比浅色更怕「透不出来」—— 低透明度的白在墨底上本就不显眼 */
+  background: linear-gradient(180deg,
+    rgba(18, 19, 20, 0.4) 0%,
+    rgba(14, 15, 16, 0.26) 100%);
+  backdrop-filter: blur(36px) brightness(0.94) saturate(1.24);
+  -webkit-backdrop-filter: blur(36px) brightness(0.94) saturate(1.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 14px 36px -24px rgba(0, 0, 0, 0.9);
+}
+html[data-theme='ink'] .sh-nav.solid {
+  background: linear-gradient(180deg,
+    rgba(18, 19, 20, 0.6) 0%,
+    rgba(14, 15, 16, 0.46) 100%);
+  backdrop-filter: blur(40px) brightness(0.92) saturate(1.18);
+  -webkit-backdrop-filter: blur(40px) brightness(0.92) saturate(1.18);
+}
+
+/* 章节索引条 / 页头纸底 / 工具条：浅色版铺的是纸，墨底上要铺「浅白玻璃」 */
+html[data-theme='ink'] .sh-index,
+html[data-theme='ink'] .sh-foot {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme='ink'] .shell .sh-main .filter-bar,
+html[data-theme='ink'] .shell .sh-main .ctrl-row {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.035) 70%,
+    rgba(255, 255, 255, 0.015) 100%);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+/* 朱漆小印编号：墨底上朱红要提亮，否则像一块黑斑 */
+html[data-theme='ink'] .sh-sec-bar .no {
+  background: linear-gradient(150deg, #e8695f, #b8383a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 3px 12px rgba(0, 0, 0, 0.4);
+  color: #fff4ec;
+}
+
+/* ============================================================
+   介绍页（Landing 的 --lp-* 全在 .landing 作用域内）
+   ============================================================ */
+html[data-theme='ink'] .landing {
+  --lp-bg: #0e0f10;
+  --lp-bg-2: #121314;
+  --lp-ink: #eae7e0;
+  --lp-ink-2: rgba(234, 231, 224, 0.72);
+  --lp-dim: rgba(234, 231, 224, 0.5);
+  --lp-dim-2: rgba(234, 231, 224, 0.3);
+  --lp-gold: #e6c860;
+  --lp-gold-2: #c9a227;
+  --lp-jade: #4fbf95;
+  --lp-red: #e8695f;
+  --lp-hair: rgba(255, 255, 255, 0.09);
+  --lp-glass: rgba(255, 255, 255, 0.05);
+  --lp-glass-2: rgba(255, 255, 255, 0.08);
+  /* 星野 / 星云（介绍页整页铺的那层，定义在 Landing.vue 里）。
+     这里只换色：深底上白星才亮得起来，星云用冷蓝紫呼应首屏那片彩虹的余光。 */
+  --lp-star: #ffffff;
+  --lp-star-op: 0.5;
+  --lp-neb-a: rgba(64, 112, 194, 0.4);
+  --lp-neb-b: rgba(118, 74, 176, 0.28);
+  /* 首屏底部不再化进纸色，而是化进墨底 —— 否则夜空下面会接出一条米白横带，
+     整页被切成「上面夜、下面昼」两半。 */
+  --lp-hero-end-1: rgba(13, 14, 16, 0.86);
+  --lp-hero-end-2: #0d0e10;
+
+  background:
+    radial-gradient(ellipse at 50% 14%, #15171a 0%, #101214 36%, #0d0e10 66%, #08090a 100%);
+  color: var(--lp-ink);
+}
+html[data-theme='ink'] .lp-nav {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(120deg, rgba(20, 21, 23, 0.42), rgba(14, 15, 16, 0.28));
+  backdrop-filter: blur(36px) brightness(0.96) saturate(1.24);
+  -webkit-backdrop-filter: blur(36px) brightness(0.96) saturate(1.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 44px -26px rgba(0, 0, 0, 0.9);
+}
+html[data-theme='ink'] .lp-nav.solid {
+  background: linear-gradient(120deg, rgba(20, 21, 23, 0.66), rgba(14, 15, 16, 0.52));
+  backdrop-filter: blur(40px) brightness(0.94) saturate(1.18);
+  -webkit-backdrop-filter: blur(40px) brightness(0.94) saturate(1.18);
+}
+html[data-theme='ink'] .lp-links a:hover { background: rgba(230, 200, 96, 0.12); }
+
+/* 首页巨型描金标题同样要反过来提亮 */
+html[data-theme='ink'] .lp-title,
+html[data-theme='ink'] .sec-title {
+  background: linear-gradient(100deg, #d9b558, #ffeaa0 42%, #fff6cf 56%, #c9a227);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 3D 展台：浅色版是一张压深的米色宣纸（让黑机身在纸面上立起来）。
+   深色下它就成了整页唯一一块亮面 —— 比首屏夜空还抢眼，直接把「星空」打断。
+   换成墨玻璃 + 一点冷光，机身和亮屏反而更立得住。
+
+   ⚠️ 选择器必须带 .landing：scoped 的 .stage-frame[data-v-x] 与
+   html[attr] .stage-frame 特异性相同，平局由后注入的 scoped 赢，
+   光写 html[attr] .stage-frame 是不生效的（踩过）。 */
+html[data-theme='ink'] .landing .stage-frame {
+  background:
+    radial-gradient(72% 56% at 50% 40%, rgba(74, 112, 172, 0.2), transparent 76%),
+    linear-gradient(165deg, rgba(23, 27, 35, 0.94), rgba(12, 14, 18, 0.96));
+  border-color: rgba(230, 200, 96, 0.14);
+}
+html[data-theme='ink'] .landing .stage-frame::after {
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.07), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.35));
+}
+/* 展台两侧的图纸刻度：金线在深底上要亮一档，否则整块等于没有 */
+html[data-theme='ink'] .landing .stage-ticks {
+  background: repeating-linear-gradient(to bottom,
+    rgba(230, 200, 96, 0.26) 0 1px, transparent 1px 13px);
+}
+
+/* ============================================================
+   scoped 样式里的硬编码浅色（只能点名覆盖）
+   ------------------------------------------------------------
+   这些是各 .vue <style scoped> 里写死的米白/深褐，不经过令牌。
+   全部带 !important：scoped 的 .xxx[data-v-xxx] 与本文件选择器特异性接近，
+   靠 !important 保证生效。改完页面样式请重跑 scan-light.mjs 查漏。
+   ============================================================ */
+
+/* ---- 登录页 ---- */
+html[data-theme='ink'] .brand-panel {
+  /* 浅色版是「一扇纸屏风」（0.9 近不透明）；深色版换成墨色玻璃，
+     但同样不能太透 —— 背后是夜樱实拍，透上来会把左栏文字搅成一片。
+     2026-11-17 从 .92 提到 .96：0.92 时夜樱的绿叶会透上来，整块左栏发油绿，
+     配深墨小字像蒙了一层脏滤镜（见当日流水）。 */
+  background: linear-gradient(160deg,
+    rgba(20, 21, 23, 0.96) 0%,
+    rgba(16, 17, 19, 0.95) 54%,
+    rgba(13, 14, 16, 0.96) 100%);
+}
+html[data-theme='ink'] .brand-panel .en { color: var(--gold-2) !important; }
+html[data-theme='ink'] .stream-title { color: var(--text-2) !important; }
+html[data-theme='ink'] .form-card {
+  background: rgba(18, 19, 21, 0.88) !important;
+  border-color: rgba(230, 200, 96, 0.24) !important;
+}
+
+/* ---- 观心阁：选卷卡 / 面板 / 说明带 ---- */
+html[data-theme='ink'] .pick-card,
+html[data-theme='ink'] .quiz-panel,
+html[data-theme='ink'] .pick-panel,
+html[data-theme='ink'] .history-block {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme='ink'] .pick-card:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(230, 200, 96, 0.34) !important;
+}
+html[data-theme='ink'] .pick-guide {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.028)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+html[data-theme='ink'] .options .option {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme='ink'] .options .option:hover {
+  background: rgba(230, 200, 96, 0.1) !important;
+  border-color: rgba(230, 200, 96, 0.36) !important;
+}
+
+/* ---- 察势堂：统计卡 / 图表卡 / 复核条 ---- */
+html[data-theme='ink'] .stat-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.032)) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 0 40px rgba(230, 200, 96, 0.04), 0 10px 26px rgba(0, 0, 0, 0.34) !important;
+}
+html[data-theme='ink'] .chart-card {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+html[data-theme='ink'] .rv-bar {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+/* ---- 析言台：示例条 / 结果区 ---- */
+html[data-theme='ink'] .goods-chip {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme='ink'] .review-item {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme='ink'] .review-item.active {
+  background: linear-gradient(90deg, rgba(230, 200, 96, 0.14), rgba(255, 255, 255, 0.04)) !important;
+  border-color: rgba(230, 200, 96, 0.32) !important;
+}
+html[data-theme='ink'] .result-text {
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+/* ---- 解语轩：房间卡 / 静坐弹窗 ---- */
+html[data-theme='ink'] .room-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.03)) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 34px rgba(0, 0, 0, 0.34) !important;
+}
+html[data-theme='ink'] .breath-box {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03)) !important;
+  border-color: rgba(230, 200, 96, 0.22) !important;
+  box-shadow: 0 0 50px rgba(230, 200, 96, 0.12), 0 26px 70px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ---- 聚议堂 / 修典司：批量与词典面板 ---- */
+html[data-theme='ink'] .batch-panel,
+html[data-theme='ink'] .dict-panel,
+html[data-theme='ink'] .preview-box,
+html[data-theme='ink'] .task-card {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ---- 自在居：个人空间各卡 ---- */
+html[data-theme='ink'] .pf-card,
+html[data-theme='ink'] .scene-card,
+html[data-theme='ink'] .diary-card,
+html[data-theme='ink'] .timeline-card,
+html[data-theme='ink'] .share-card {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* 页签栏：浅色主题那层「卷标签纸底」是米白的，到这里必须换成深墨，
+   否则未选中的「壹 手札 / 贰 情事」是浅字压浅纸 —— 整排都读不出来。
+   --panel 在本主题只有 0.045 的白，托不住字，这里给一层更实的墨。
+   ⚠️ 选择器写 html[data-theme='ink'] .tab-bar（0,2,1），
+      刚好压过 scoped 的 .tab-bar[data-v-x]（0,2,0）；少写一层就赢不了。 */
+html[data-theme='ink'] .tab-bar {
+  background: linear-gradient(180deg, rgba(24, 25, 30, 0.94), rgba(18, 19, 23, 0.9));
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+}
+html[data-theme='ink'] .tab-item:hover { background: rgba(230, 200, 96, 0.08); }
+html[data-theme='ink'] .tab-item.active .tab-name { color: var(--gold-1); }
+html[data-theme='ink'] .tab-item.active .tab-sub { color: rgba(234, 231, 224, 0.8); }
+html[data-theme='ink'] .theme-card {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme='ink'] .theme-card.active {
+  border-color: var(--gold-1) !important;
+  box-shadow: 0 0 0 1px rgba(230, 200, 96, 0.4), 0 8px 24px rgba(0, 0, 0, 0.32) !important;
+}
